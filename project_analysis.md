@@ -14,7 +14,7 @@
 
 ```
 IntelliView/
-├── frontend/                  # React + Vite app
+├── frontend/                  # Next.js app
 │   └── src/
 │       ├── api/               # Axios API call wrappers
 │       ├── components/        # Reusable UI components
@@ -46,7 +46,7 @@ IntelliView/
 | Tool | Version | Purpose |
 |------|---------|---------|
 | React | 19.1.1 | UI framework |
-| Vite | 7.1.7 | Build tool & dev server |
+| Next.js | 16 | Framework, build tool & dev server |
 | Tailwind CSS | 4.1.18 | Utility-first styling |
 | TanStack Query | 5.90 | Server state & caching |
 | Clerk (React) | 5.59 | Authentication |
@@ -337,7 +337,7 @@ User clicks "Get Hint" in ProblemDescription
 The root `package.json` contains a deployment-oriented build script to:
 1. Install backend `node_modules`
 2. Install frontend `node_modules`
-3. Build the React app (`vite build`)
+3. Build the Next.js app (`next build`)
 
 In production, Express serves the built frontend from `../frontend/dist`.
 

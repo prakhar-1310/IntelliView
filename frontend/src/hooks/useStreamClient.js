@@ -57,7 +57,7 @@ function useStreamClient({ callId, status, role }) {
         setStreamClient(client);
         setCall(videoCall);
 
-        chatClientInstance = StreamChat.getInstance(import.meta.env.VITE_STREAM_API_KEY);
+        chatClientInstance = StreamChat.getInstance(process.env.NEXT_PUBLIC_STREAM_API_KEY);
         await chatClientInstance.connectUser(streamUser, token);
         if (cancelled) return;
         setChatClient(chatClientInstance);

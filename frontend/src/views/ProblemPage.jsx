@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useState, useRef } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useRouter, useParams } from "next/navigation";
 import { PROBLEMS } from "../data/problems";
 import Navbar from "../components/Navbar";
 import { useQuery } from "@tanstack/react-query";
@@ -43,8 +45,8 @@ function ProblemPage() {
     }
     setIsRunning(false);
   };
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const id = decodeURIComponent(useParams().id);
+  const router = useRouter();
 
   const [currentProblem, setCurrentProblem] = useState(null);
   const [allProblems, setAllProblems] = useState([]);
@@ -99,7 +101,7 @@ function ProblemPage() {
 
   const handleProblemChange = (newProblemId) => {
     setIsAccepted(false);
-    navigate(`/problem/${newProblemId}`);
+    router.push(`/problem/${newProblemId}`);
   };
 
   const triggerConfetti = () => {

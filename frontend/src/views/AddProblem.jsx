@@ -1,9 +1,11 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { FilePlusIcon } from "lucide-react";
 import PageLayout from "../components/PageLayout";
 import { problemApi } from "../api/problems";
 import toast from "react-hot-toast";
-import { useNavigate, useSearchParams } from "react-router";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const CODE = "font-mono";
 
@@ -53,8 +55,8 @@ const SECTIONS = [
 ];
 
 function AddProblem() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const editId = searchParams.get('edit');
   const [isLoading, setIsLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -155,7 +157,7 @@ function AddProblem() {
         await problemApi.createProblem(newProblem);
         toast.success("Problem created successfully!");
       }
-      navigate("/problems");
+      router.push("/problems");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to create problem");
     } finally {
@@ -211,7 +213,7 @@ function AddProblem() {
         ))}
 
         <div className="flex justify-end gap-3">
-          <button type="button" onClick={() => navigate("/problems")} className="ui-btn ui-btn-outline">
+          <button type="button" onClick={() => router.push("/problems")} className="ui-btn ui-btn-outline">
             Cancel
           </button>
           <button className="ui-btn ui-btn-primary" disabled={isLoading}>

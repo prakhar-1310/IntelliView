@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { useUser } from "@clerk/clerk-react";
+import { useUser } from "@clerk/nextjs";
 import PageLayout from "../components/PageLayout";
 import Spinner from "../components/Spinner";
 import { TrendingUp, Settings } from "lucide-react";

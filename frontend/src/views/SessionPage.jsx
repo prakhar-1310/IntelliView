@@ -1,6 +1,8 @@
-import { useUser } from "@clerk/clerk-react";
+"use client";
+
+import { useUser } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEndSession, useJoinSession, useSessionById, useLeaveSession } from "../hooks/useSessions";
 import { PROBLEMS } from "../data/problems";
 import { executeCode } from "../lib/executor";
@@ -21,11 +23,11 @@ import { StreamCall, StreamVideo } from "@stream-io/video-react-sdk";
 import VideoCallUI from "../components/VideoCallUI";
 
 function SessionPage() {
-  const navigate = useNavigate();
-  const { id } = useParams();
+  const router = useRouter();
+  const id = decodeURIComponent(useParams().id);
   const { user } = useUser();
   const isCompact = useIsCompact();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const [joinError, setJoinError] = useState("");
   const [isObserver, setIsObserver] = useState(false);
   const joinRequestedRef = useRef(false); // one join/observe request per visit
@@ -179,8 +181,8 @@ function SessionPage() {
   useEffect(() => {
     if (!session || loadingSession) return;
 
-    if (session.status === "completed") navigate("/dashboard");
-  }, [session, loadingSession, navigate]);
+    if (session.status === "completed") router.push("/dashboard");
+  }, [session, loadingSession, router]);
 
   // show starter code once; problem list refetches must not replace the code being written
   useEffect(() => {
@@ -255,14 +257,14 @@ function SessionPage() {
   const handleEndSession = () => {
     if (confirm("Are you sure you want to end this session? All participants will be notified.")) {
       // this will navigate the HOST to dashboard
-      endSessionMutation.mutate(id, { onSuccess: () => navigate("/dashboard") });
+      endSessionMutation.mutate(id, { onSuccess: () => router.push("/dashboard") });
     }
   };
 
   const handleLeaveSession = () => {
     if (confirm("Are you sure you want to leave this session?")) {
       joinRequestedRef.current = true; // do not auto-join again while leaving
-      leaveSessionMutation.mutate(id, { onSuccess: () => navigate("/dashboard") });
+      leaveSessionMutation.mutate(id, { onSuccess: () => router.push("/dashboard") });
     }
   };
 
@@ -483,7 +485,7 @@ function SessionPage() {
                     <h2 className="text-2xl font-bold">Unable to join</h2>
                     <p className="text-gray-900/70 mt-2">{joinError}</p>
                     <button
-                      onClick={() => navigate("/dashboard")}
+                      onClick={() => router.push("/dashboard")}
                       className="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors font-medium"
                     >
                       Back to dashboard

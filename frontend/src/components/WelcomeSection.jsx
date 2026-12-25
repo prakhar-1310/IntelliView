@@ -1,11 +1,11 @@
-import { useUser } from "@clerk/clerk-react";
+import { useUser } from "@clerk/nextjs";
 import { SparklesIcon, ZapIcon } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "./PageLayout";
 
 function WelcomeSection({ onCreateSession, hasActiveSession }) {
   const { user } = useUser();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <PageHeader
@@ -17,7 +17,7 @@ function WelcomeSection({ onCreateSession, hasActiveSession }) {
           : "Ready to elevate your technical mastery?"
       }
     >
-      <button onClick={() => navigate("/mock-interview")} className="ui-btn ui-btn-gold">
+      <button onClick={() => router.push("/mock-interview")} className="ui-btn ui-btn-gold">
         <SparklesIcon className="size-4" />
         Mock Interview
       </button>

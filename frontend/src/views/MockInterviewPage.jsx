@@ -1,6 +1,8 @@
+"use client";
+
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate } from "react-router";
-import { useUser } from "@clerk/clerk-react";
+import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import Navbar from "../components/Navbar";
 import { PageHeader } from "../components/PageLayout";
 import { interviewApi } from "../api/interview";
@@ -215,7 +217,7 @@ function QuestionAccordion({ qa, index, isOpen, onToggle }) {
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 function MockInterviewPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user } = useUser();
 
   const [stage, setStage] = useState("setup");
@@ -1232,7 +1234,7 @@ function MockInterviewPage() {
               <RefreshCcwIcon className="size-4" />
               New Interview
             </button>
-            <button onClick={() => navigate("/dashboard")} className="ui-btn ui-btn-primary">
+            <button onClick={() => router.push("/dashboard")} className="ui-btn ui-btn-primary">
               <HomeIcon className="size-4" />
               Dashboard
             </button>
@@ -1422,7 +1424,7 @@ function MockInterviewPage() {
                 Retake Same Topic
               </button>
               <button
-                onClick={() => navigate("/dashboard")}
+                onClick={() => router.push("/dashboard")}
                 className="flex items-center justify-center gap-3 px-8 py-4 border border-black/15 text-black/50 hover:text-[#451a21] hover:border-[#451a21]/30 font-bold text-[10px] tracking-wider uppercase transition-all"
               >
                 <HomeIcon className="size-4" />

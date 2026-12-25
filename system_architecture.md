@@ -9,7 +9,7 @@
 ```mermaid
 graph TB
     subgraph Client["Client Layer"]
-        FE["React Frontend<br/>(Vite + TailwindCSS)"]
+        FE["React Frontend<br/>(Next.js + TailwindCSS)"]
     end
 
     subgraph Gateway["API Gateway Layer"]

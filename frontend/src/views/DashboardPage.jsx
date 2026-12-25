@@ -1,5 +1,7 @@
-import { useNavigate } from "react-router";
-import { useUser } from "@clerk/clerk-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { useState } from "react";
 import { useActiveSessions, useCreateSession, useMyActiveSessions, useMyRecentSessions } from "../hooks/useSessions";
 
@@ -12,7 +14,7 @@ import CreateSessionModal from "../components/CreateSessionsModal";
 import OngoingSession from "../components/OngoingSession";
 
 function DashboardPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user } = useUser();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [roomConfig, setRoomConfig] = useState({ problem: "", difficulty: "" });
@@ -34,7 +36,7 @@ function DashboardPage() {
       {
         onSuccess: (data) => {
           setShowCreateModal(false);
-          navigate(`/session/${data.session._id}`);
+          router.push(`/session/${data.session._id}`);
         },
       }
     );
@@ -58,7 +60,7 @@ function DashboardPage() {
 
   const handleRejoinSession = () => {
     if (ongoingSession) {
-      navigate(`/session/${ongoingSession._id}`);
+      router.push(`/session/${ongoingSession._id}`);
     }
   };
 

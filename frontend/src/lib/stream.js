@@ -1,6 +1,6 @@
 import { StreamVideoClient } from "@stream-io/video-react-sdk";
 
-const apiKey = import.meta.env.VITE_STREAM_API_KEY;
+const apiKey = process.env.NEXT_PUBLIC_STREAM_API_KEY;
 
 let client = null;
 

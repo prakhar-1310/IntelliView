@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
 import path from "path";
+import { createRequire } from "module";
 import cors from "cors";
 import { clerkMiddleware } from '@clerk/express'
 import {serve} from "inngest/express"
@@ -61,17 +62,27 @@ app.get("/msg", (req,res)=>{
     })
 })
 
-if(ENV.NODE_ENV === "production"){
-    app.use(express.static(path.join(__dirname,"../frontend/dist")))  // making dist as static assets
+// Unknown API paths get a JSON 404 instead of a web page
+app.use("/api", (req,res)=>{
+    res.status(404).json({ message: "Not found" });
+});
 
-    app.get("/{*any}", (req,res)=>{
-        res.sendFile( path.join(__dirname,"../frontend/dist/index.html"));
-    })
-}
+// In production this server also runs the Next.js frontend, so one service hosts everything
+const serveFrontend = async () =>{
+    const frontendDir = path.join(__dirname, "../frontend");
+    const requireFromFrontend = createRequire(path.join(frontendDir, "package.json"));
+    const next = requireFromFrontend("next");
+
+    const nextApp = next({ dev: false, dir: frontendDir });
+    await nextApp.prepare();
+    const handlePage = nextApp.getRequestHandler();
+    app.use((req,res)=> handlePage(req,res));
+};
 
 const startServer = async () =>{
     try{
         await connectDB();
+        if(ENV.NODE_ENV === "production") await serveFrontend();
         app.listen(ENV.PORT, ()=>{
             console.log(`Server is running on port ${ENV.PORT}`);
         });

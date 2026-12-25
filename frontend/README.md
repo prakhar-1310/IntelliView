@@ -1,12 +1,21 @@
-# React + Vite
+# IntelliView frontend (Next.js)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+```bash
+npm install
+npm run dev     # http://localhost:5173, needs the backend running on port 3000
+npm run lint
+npm run build   # used in production; the backend then serves the result
+```
 
-Currently, two official plugins are available:
+Copy `.env.example` to `.env` and fill in the values.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Where things are
 
-## Expanding the ESLint configuration
+- `src/app/` – the URLs. Each folder with a `page.jsx` is one page.
+- `src/app/(protected)/` – pages that need login. The check is in its `layout.jsx`.
+- `src/views/` – the content of each page.
+- `src/components/`, `src/hooks/`, `src/api/`, `src/lib/` – shared code.
+- `src/app/globals.css` – colours and shared styles.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+In production there is no separate frontend server: `backend/src/server.js` runs Next.js and
+answers `/api` itself.

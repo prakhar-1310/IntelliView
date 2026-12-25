@@ -1,10 +1,13 @@
-import { Link, useNavigate } from "react-router";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import PageLayout from "../components/PageLayout";
 
 import { PROBLEMS } from "../data/problems";
 import { BookOpenIcon, ChevronRightIcon, EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { getDifficultyBadgeClass } from "../lib/utils";
-import { useUser } from "@clerk/clerk-react";
+import { useUser } from "@clerk/nextjs";
 import { isAdmin } from "../lib/admin";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { problemApi } from "../api/problems";
@@ -14,7 +17,7 @@ import toast from "react-hot-toast";
 
 function ProblemsPage() {
   const { user } = useUser();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [allProblems, setAllProblems] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
@@ -57,7 +60,7 @@ function ProblemsPage() {
   
   const handleEdit = (problem) => {
     if (problem._id) {
-      navigate(`/add-problem?edit=${problem._id}`);
+      router.push(`/add-problem?edit=${problem._id}`);
     }
   };
 
@@ -101,7 +104,7 @@ function ProblemsPage() {
       subtitle="Sharpen your coding skills with these curated problems"
       actions={
         isAdmin(user) && (
-          <Link to="/add-problem" className="ui-btn ui-btn-primary">
+          <Link href="/add-problem" className="ui-btn ui-btn-primary">
             <PlusIcon className="size-4" />
             Add Problem
           </Link>
@@ -152,7 +155,7 @@ function ProblemsPage() {
             filteredProblems.map((problem) => (
             <Link
               key={problem.id}
-              to={`/problem/${problem.id}`}
+              href={`/problem/${problem.id}`}
               className="ui-card block p-6 hover:border-primary/30 hover:shadow-md transition-all"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
