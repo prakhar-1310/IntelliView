@@ -44,6 +44,12 @@ app.use(cors({
 // Mock interview evaluation carries camera frames, which exceed the default 100kb limit.
 app.use("/api/grok/interview/evaluate", express.json({ limit: "2mb" }));
 app.use(express.json()); // express.json() is a built-in middleware in Express.js used to parse incoming HTTP request bodies that contain JSON data.
+// Inngest only needs these methods. Its older versions answered any other method with all
+// environment variables (CVE-2026-42047), so refuse the rest before they reach it.
+app.use("/api/inngest", (req,res,next)=>{
+    if(["GET","POST","PUT"].includes(req.method)) return next();
+    res.set("Allow", "GET, POST, PUT").status(405).json({ message: "Method not allowed" });
+});
 app.use("/api/inngest", serve({client:inngest, functions}))
 app.use(clerkMiddleware()); // this will adds auth field to request object: req.auth()
 app.use("/api/chat", chatRoutes); // For any request starting with /api/chat, hand it over to chatRoutes.
