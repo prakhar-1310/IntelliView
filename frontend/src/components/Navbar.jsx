@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BookOpenIcon,
   BrainCircuitIcon,
@@ -11,7 +12,7 @@ import {
   TrophyIcon,
   XIcon,
 } from "lucide-react";
-import { UserButton, useUser } from "@clerk/clerk-react";
+import { UserButton, useUser } from "@clerk/nextjs";
 import { isAdmin } from "../lib/admin";
 
 // `match` lists the paths that belong to a section, so its link stays highlighted there
@@ -27,7 +28,7 @@ const LINKS = [
 const ADMIN_LINK = { to: "/admin/sessions", label: "Admin", icon: ShieldAlertIcon, match: ["/admin"] };
 
 function Navbar() {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
   const { user } = useUser();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -40,7 +41,7 @@ function Navbar() {
     return (
       <Link
         key={to}
-        to={to}
+        href={to}
         onClick={() => setIsMenuOpen(false)}
         aria-current={isActive ? "page" : undefined}
         className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase whitespace-nowrap transition-colors ${
@@ -57,7 +58,7 @@ function Navbar() {
     <nav className="bg-cream/90 backdrop-blur-md border-b border-black/5 sticky top-0 z-50 shadow-sm shrink-0">
       {/* Full width: logo on the left edge, links and account on the right edge */}
       <div className="px-4 sm:px-6 lg:px-10 h-18 flex items-center justify-between gap-6">
-        <Link to="/dashboard" className="flex items-center gap-3 shrink-0">
+        <Link href="/dashboard" className="flex items-center gap-3 shrink-0">
           <div className="size-10 shrink-0 bg-primary rounded-full flex items-center justify-center overflow-hidden shadow-lg">
             <img src="/logo.png" alt="" className="size-6 object-contain" />
           </div>

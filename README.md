@@ -117,7 +117,7 @@
 ## 🛠️ Tech Stack
 
 ### Frontend
-- React
+- Next.js (React)
 - Tailwind CSS
 - TanStack Query
 - YouTube IFrame API (video solution playback)

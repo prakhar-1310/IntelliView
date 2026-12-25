@@ -1,6 +1,8 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
-import { useUser } from "@clerk/clerk-react";
+import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { isAdmin } from "../lib/admin";
 import PageLayout from "../components/PageLayout";
 import Spinner from "../components/Spinner";
@@ -34,7 +36,7 @@ function Avatar({ user }) {
 }
 
 function AdminSessionsPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user, isLoaded } = useUser();
   const [searchQuery, setSearchQuery] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
@@ -47,9 +49,9 @@ function AdminSessionsPage() {
   // Protect admin route on client side
   useEffect(() => {
     if (isLoaded && user && !isAdmin(user)) {
-      navigate("/dashboard");
+      router.push("/dashboard");
     }
-  }, [isLoaded, user, navigate]);
+  }, [isLoaded, user, router]);
 
   if (!isLoaded || (user && !isAdmin(user))) {
     return null;
@@ -309,7 +311,7 @@ function AdminSessionsPage() {
                 {/* CARD ACTIONS */}
                 <div className="p-4 bg-white border-t border-gray-100 flex items-center gap-2">
                   <button
-                    onClick={() => navigate(`/session/${sess._id}?observe=1`)}
+                    onClick={() => router.push(`/session/${sess._id}?observe=1`)}
                     className="ui-btn ui-btn-outline flex-1 px-3 py-2.5"
                   >
                     <ExternalLinkIcon className="size-3.5" />

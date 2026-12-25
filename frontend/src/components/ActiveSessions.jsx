@@ -8,9 +8,9 @@ import {
   LoaderIcon,
   ShieldAlertIcon,
 } from "lucide-react";
-import { Link } from "react-router";
+import Link from "next/link";
 import { useState } from "react";
-import { useUser } from "@clerk/clerk-react";
+import { useUser } from "@clerk/nextjs";
 import { isAdmin } from "../lib/admin";
 import { getDifficultyBadgeClass } from "../lib/utils";
 import JoinByCodeModal from "./JoinByCodeModal";
@@ -93,7 +93,7 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
 
                 {isAdmin(user) && (
                   <Link
-                    to="/admin/sessions"
+                    href="/admin/sessions"
                     className="ui-btn ui-btn-gold w-full"
                   >
                     <ShieldAlertIcon className="size-4" />

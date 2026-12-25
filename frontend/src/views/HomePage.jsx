@@ -1,4 +1,6 @@
-import { Link } from "react-router";
+"use client";
+
+import Link from "next/link";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -17,7 +19,7 @@ import {
   Twitter,
   Linkedin
 } from "lucide-react";
-import { SignInButton } from "@clerk/clerk-react";
+import { SignInButton } from "@clerk/nextjs";
 
 function HomePage() {
   const tracks = [
@@ -55,7 +57,7 @@ function HomePage() {
       {/* NAVBAR */}
       <nav className="fixed top-0 w-full z-50 bg-[#fdfcfb]/80 backdrop-blur-md px-4 sm:px-6 lg:px-10 h-18 flex items-center border-b border-black/5">
         <div className="w-full flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-4 group">
+          <Link href="/" className="flex items-center gap-4 group">
             <div className="size-10 bg-[#451a21] rounded-full flex items-center justify-center border border-white/20 overflow-hidden">
               <img src="/logo.png" alt="IntelliView Logo" className="size-6 object-contain" />
             </div>

@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import PageLayout from "../components/PageLayout";
 import Spinner from "../components/Spinner";

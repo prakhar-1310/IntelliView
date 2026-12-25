@@ -7,14 +7,14 @@ import {
 } from "@stream-io/video-react-sdk";
 import { Loader2Icon, MessageSquareIcon, UsersIcon, XIcon } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 import { Channel, Chat, MessageInput, MessageList, Thread, Window } from "stream-chat-react";
 
 import "@stream-io/video-react-sdk/dist/css/styles.css";
 import "stream-chat-react/dist/css/v2/index.css";
 
 function VideoCallUI({ chatClient, channel, isObserver }) {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { useCallCallingState, useParticipantCount } = useCallStateHooks();
   const callingState = useCallCallingState();
   const participantCount = useParticipantCount();
@@ -60,9 +60,9 @@ function VideoCallUI({ chatClient, channel, isObserver }) {
 
         <div className="bg-white p-3 rounded-lg shadow flex justify-center">
           {isObserver ? (
-            <CancelCallButton onLeave={() => navigate("/admin/sessions")} />
+            <CancelCallButton onLeave={() => router.push("/admin/sessions")} />
           ) : (
-            <CallControls onLeave={() => navigate("/dashboard")} />
+            <CallControls onLeave={() => router.push("/dashboard")} />
           )}
         </div>
       </div>
