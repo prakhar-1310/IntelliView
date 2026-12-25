@@ -2,11 +2,21 @@
 import express from 'express';
 import axios from 'axios';
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { protectRoute } from "../src/middleware/protectRoute.js";
 const router = express.Router();
+
+// These endpoints spend our AI quota, so they are for signed-in users only
+router.use(protectRoute);
 
 // Load Grok API key from environment
 const GROK_API_KEY = process.env.GROK_API_KEY;
 const GROK_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+// Groq counts prompt + max_tokens against a per-minute limit that can be as low as 8K,
+// so grow the reply with the number of questions but keep the whole request under it.
+const REQUEST_TOKEN_BUDGET = 7500;
+const replyTokens = (wanted, prompt) =>
+  Math.max(1500, Math.min(wanted, REQUEST_TOKEN_BUDGET - Math.ceil(prompt.length / 3.5)));
 
 router.post('/hint', async (req, res) => {
   const { prompt } = req.body;
@@ -24,7 +34,8 @@ router.post('/hint', async (req, res) => {
         messages: [
           { role: 'user', content: multiHintPrompt },
         ],
-        max_tokens: 300,
+        max_tokens: 1500, // includes the model's reasoning, not just the visible hints
+        reasoning_effort: 'low',
         temperature: 0.7,
       },
       {
@@ -34,10 +45,8 @@ router.post('/hint', async (req, res) => {
         },
       }
     );
-    console.log('Groq API response:', JSON.stringify(response.data, null, 2));
     const content = response.data.choices?.[0]?.message?.content?.trim();
-    const reasoning = response.data.choices?.[0]?.message?.reasoning?.trim();
-    const text = content || reasoning || '';
+    const text = content || '';
     // Parse hints from response (support Markdown bold and double newlines)
     let hints = [];
     // Matches **Hint 1:** ... **Hint 2:** ... **Hint 3:** ...
@@ -165,7 +174,8 @@ Rules:
     const response = await axios.post(GROK_API_URL, {
       model: 'openai/gpt-oss-120b',
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 2500,
+      max_tokens: replyTokens(1500 + 300 * Number(count), prompt),
+      reasoning_effort: 'low',
       temperature: 0.7,
     }, {
       headers: { Authorization: `Bearer ${GROK_API_KEY}`, 'Content-Type': 'application/json' },
@@ -213,7 +223,7 @@ Evaluate each answer carefully and return ONLY valid JSON — no markdown, no ex
       "score": <integer 0-10>,
       "whatWasGood": "<what the candidate did well, or 'No answer was provided' if blank>",
       "whatToImprove": "<specific, actionable improvement advice>",
-      "correctAnswer": "<comprehensive ideal answer for this question>",
+      "correctAnswer": "<ideal answer for this question in 2-4 sentences>",
       "feedback": "<1-2 sentence overall verdict for this answer>"
     }
   ]
@@ -223,7 +233,8 @@ Evaluate each answer carefully and return ONLY valid JSON — no markdown, no ex
     const groqPromise = axios.post(GROK_API_URL, {
       model: 'openai/gpt-oss-120b',
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 3500,
+      max_tokens: replyTokens(1500 + 500 * questionsAndAnswers.length, prompt),
+      reasoning_effort: 'low',
       temperature: 0.3,
     }, {
       headers: { Authorization: `Bearer ${GROK_API_KEY}`, 'Content-Type': 'application/json' },

@@ -48,6 +48,10 @@ export const sessionApi = {
     const response = await axiosInstance.get("/sessions/admin/active");
     return response.data;
   },
+  observeSession: async (id) => {
+    const response = await axiosInstance.post(`/sessions/admin/${id}/observe`);
+    return response.data;
+  },
   cancelSessionAdmin: async (id) => {
     const response = await axiosInstance.post(`/sessions/admin/${id}/cancel`);
     return response.data;

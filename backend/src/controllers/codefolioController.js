@@ -181,8 +181,15 @@ const saveUsernames = async (req, res) => {
           }
         }
       },
-      { new: true, upsert: true }
+      { returnDocument: 'after' }
     );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
 
     res.status(200).json({
       success: true,

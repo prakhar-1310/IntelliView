@@ -1,9 +1,10 @@
 import express from 'express';
 import axios from 'axios';
+import { protectRoute } from '../middleware/protectRoute.js';
 const router = express.Router();
 
 // GET /api/youtube/search?q=QUERY
-router.get('/search', async (req, res) => {
+router.get('/search', protectRoute, async (req, res) => {
   const { q } = req.query;
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) {

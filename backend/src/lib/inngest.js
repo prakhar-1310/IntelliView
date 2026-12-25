@@ -13,14 +13,16 @@ const syncUser = inngest.createFunction(
 
     const { id, email_addresses, first_name, last_name, image_url } = event.data;
 
+    const email = email_addresses[0]?.email_address;
     const newUser = {
       clerkId: id,
-      email: email_addresses[0]?.email_address,
-      name: `${first_name || ""} ${last_name || ""}`,
+      email,
+      name: `${first_name || ""} ${last_name || ""}`.trim() || email?.split("@")[0] || "User",
       profileImage: image_url,
     };
 
-    await User.create(newUser);
+    // Upsert so that retries succeed and an incomplete record for this user gets repaired
+    await User.findOneAndUpdate({ clerkId: id }, { $set: newUser }, { upsert: true, runValidators: true });
 
     await upsertStreamUser({
       id: newUser.clerkId.toString(),

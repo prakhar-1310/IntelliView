@@ -24,6 +24,22 @@ async function getUniqueSessionCode() {
   return code;
 }
 
+// Deletes the video call and chat channel. Stream errors are logged, not thrown, because
+// a missing call or channel must never stop a session from being closed.
+async function deleteStreamResources(callId) {
+  try {
+    await streamClient.video.call("default", callId).delete({ hard: true });
+  } catch (err) {
+    console.log("Error deleting Stream call:", err.message);
+  }
+
+  try {
+    await chatClient.channel("messaging", callId).delete();
+  } catch (err) {
+    console.log("Error deleting Stream channel:", err.message);
+  }
+}
+
 export async function createSession(req, res) {
   try {
     const { problem, difficulty } = req.body;
@@ -53,22 +69,29 @@ export async function createSession(req, res) {
     // create session in db
     const session = await Session.create({ problem, difficulty, host: userId, callId, sessionCode });
 
-    // create stream video call
-    await streamClient.video.call("default", callId).getOrCreate({
-      data: {
+    try {
+      // create stream video call
+      await streamClient.video.call("default", callId).getOrCreate({
+        data: {
+          created_by_id: clerkId,
+          custom: { problem, difficulty, sessionId: session._id.toString() },
+        },
+      });
+
+      // chat messaging
+      const channel = chatClient.channel("messaging", callId, {
+        name: `${problem} Session`,
         created_by_id: clerkId,
-        custom: { problem, difficulty, sessionId: session._id.toString() },
-      },
-    });
+        members: [clerkId],
+      });
 
-    // chat messaging
-    const channel = chatClient.channel("messaging", callId, {
-      name: `${problem} Session`,
-      created_by_id: clerkId,
-      members: [clerkId],
-    });
-
-    await channel.create();
+      await channel.create();
+    } catch (streamError) {
+      // without this the host would be stuck with an active session that has no room
+      await Session.deleteOne({ _id: session._id });
+      await deleteStreamResources(callId);
+      throw streamError;
+    }
 
     res.status(201).json({ session });
   } catch (error) {
@@ -144,36 +167,38 @@ export async function getSessionById(req, res) {
   }
 }
 
-export async function joinSession(req, res) {
-  try {
-    const { id } = req.params;
-    const userId = req.user._id;
-    const clerkId = req.user.clerkId;
+// Takes the participant seat in a single update, so two people can never both get it
+async function joinAsParticipant(req, res, query, notFoundMessage) {
+  const userId = req.user._id;
 
-    const session = await Session.findById(id);
+  const session = await Session.findOneAndUpdate(
+    { ...query, status: "active", host: { $ne: userId }, participant: { $in: [null, userId] } },
+    { $set: { participant: userId } },
+    { returnDocument: "after" }
+  );
 
-    if (!session) return res.status(404).json({ message: "Session not found" });
+  if (!session) {
+    const existing = await Session.findOne(query);
 
-    if (session.status !== "active") {
+    if (!existing) return res.status(404).json({ message: notFoundMessage });
+    if (existing.status !== "active") {
       return res.status(400).json({ message: "Cannot join a completed session" });
     }
-
-    if (session.host.toString() === userId.toString()) {
+    if (existing.host.equals(userId)) {
       return res.status(400).json({ message: "Host cannot join their own session as participant" });
     }
+    return res.status(409).json({ message: "Session is full" });
+  }
 
-    // check if session is already full - has a different participant
-    if (session.participant && session.participant.toString() !== userId.toString()) {
-      return res.status(409).json({ message: "Session is full" });
-    }
+  const channel = chatClient.channel("messaging", session.callId);
+  await channel.addMembers([req.user.clerkId]);
 
-    session.participant = userId;
-    await session.save();
+  res.status(200).json({ session });
+}
 
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.addMembers([clerkId]);
-
-    res.status(200).json({ session });
+export async function joinSession(req, res) {
+  try {
+    await joinAsParticipant(req, res, { _id: req.params.id }, "Session not found");
   } catch (error) {
     console.log("Error in joinSession controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
@@ -182,34 +207,7 @@ export async function joinSession(req, res) {
 
 export async function joinSessionByCode(req, res) {
   try {
-    const { code } = req.params;
-    const userId = req.user._id;
-    const clerkId = req.user.clerkId;
-
-    const session = await Session.findOne({ sessionCode: code });
-
-    if (!session) return res.status(404).json({ message: "Session not found. Invalid code." });
-
-    if (session.status !== "active") {
-      return res.status(400).json({ message: "Cannot join a completed session" });
-    }
-
-    if (session.host.toString() === userId.toString()) {
-      return res.status(400).json({ message: "Host cannot join their own session as participant" });
-    }
-
-    // check if session is already full - has a different participant
-    if (session.participant && session.participant.toString() !== userId.toString()) {
-      return res.status(409).json({ message: "Session is full" });
-    }
-
-    session.participant = userId;
-    await session.save();
-
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.addMembers([clerkId]);
-
-    res.status(200).json({ session });
+    await joinAsParticipant(req, res, { sessionCode: req.params.code }, "Session not found. Invalid code.");
   } catch (error) {
     console.log("Error in joinSessionByCode controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
@@ -267,13 +265,7 @@ export async function endSession(req, res) {
       return res.status(400).json({ message: "Session is already completed" });
     }
 
-    // delete stream video call
-    const call = streamClient.video.call("default", session.callId);
-    await call.delete({ hard: true });
-
-    // delete stream chat channel
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.delete();
+    await deleteStreamResources(session.callId);
 
     session.status = "completed";
     await session.save();
@@ -313,21 +305,7 @@ export async function cancelSessionAdmin(req, res) {
       return res.status(400).json({ message: "Session is already completed" });
     }
 
-    // delete stream video call
-    try {
-      const call = streamClient.video.call("default", session.callId);
-      await call.delete({ hard: true });
-    } catch (err) {
-      console.log("Error deleting Stream call during admin cancellation:", err.message);
-    }
-
-    // delete stream chat channel
-    try {
-      const channel = chatClient.channel("messaging", session.callId);
-      await channel.delete();
-    } catch (err) {
-      console.log("Error deleting Stream channel during admin cancellation:", err.message);
-    }
+    await deleteStreamResources(session.callId);
 
     session.status = "completed";
     await session.save();
@@ -335,6 +313,26 @@ export async function cancelSessionAdmin(req, res) {
     res.status(200).json({ session, message: "Session cancelled by admin successfully" });
   } catch (error) {
     console.log("Error in cancelSessionAdmin controller:", error.message);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+// Lets an admin watch a session without taking the participant seat
+export async function observeSessionAdmin(req, res) {
+  try {
+    const session = await Session.findById(req.params.id);
+
+    if (!session) return res.status(404).json({ message: "Session not found" });
+    if (session.status !== "active") {
+      return res.status(400).json({ message: "Session is already completed" });
+    }
+
+    const channel = chatClient.channel("messaging", session.callId);
+    await channel.addMembers([req.user.clerkId]);
+
+    res.status(200).json({ message: "Observing session" });
+  } catch (error) {
+    console.log("Error in observeSessionAdmin controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }

@@ -37,7 +37,12 @@ export async function deleteProblem(req, res) {
 export async function updateProblem(req, res) {
   try {
     const { id } = req.params;
-    const updatedProblem = await Problem.findByIdAndUpdate(id, req.body, { new: true });
+    const { createdBy, ...updates } = req.body; // the creator never changes
+    const updatedProblem = await Problem.findByIdAndUpdate(id, updates, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+    if (!updatedProblem) return res.status(404).json({ message: "Problem not found" });
     res.status(200).json({ problem: updatedProblem });
   } catch (error) {
     console.log("Error in updateProblem controller:", error.message);

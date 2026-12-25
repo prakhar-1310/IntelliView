@@ -22,17 +22,27 @@ const app = express();
 const __dirname = path.resolve();
 
 // middlewares
-app.use(express.json()); // express.json() is a built-in middleware in Express.js used to parse incoming HTTP request bodies that contain JSON data.
+const allowedOrigins = (ENV.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+const isLocalOrigin = (origin) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
 app.use(cors({
     origin: function (origin, callback) {
-        // allow requests with no origin (like mobile apps or curl requests)
-        if (!origin) return callback(null, true);
-        return callback(null, true); // Allow all origins for the local compiler to work from the deployed frontend
+        // requests with no origin (curl, server to server) are not subject to CORS
+        const allowed = !origin
+            || allowedOrigins.includes(origin)
+            || (ENV.NODE_ENV !== "production" && isLocalOrigin(origin));
+        callback(null, allowed);
     },
     credentials: true
 }));
 // credentials: true means server allows a browser to include cookies on request
 // CORS middleware is used to control who can access your backend APIs from a different origin (different domain, port, or protocol).
+// Mock interview evaluation carries camera frames, which exceed the default 100kb limit.
+app.use("/api/grok/interview/evaluate", express.json({ limit: "2mb" }));
+app.use(express.json()); // express.json() is a built-in middleware in Express.js used to parse incoming HTTP request bodies that contain JSON data.
 app.use("/api/inngest", serve({client:inngest, functions}))
 app.use(clerkMiddleware()); // this will adds auth field to request object: req.auth()
 app.use("/api/chat", chatRoutes); // For any request starting with /api/chat, hand it over to chatRoutes.

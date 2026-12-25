@@ -12,6 +12,7 @@ function CodeEditorPanel({
   onRunCode,
   onDebugCode,
   debugBtnRef,
+  readOnly = false,
 }) {
   const [showInfo, setShowInfo] = useState(false);
 
@@ -24,7 +25,7 @@ function CodeEditorPanel({
             alt={LANGUAGE_CONFIG[selectedLanguage].name}
             className="size-6"
           />
-          <select className="px-3 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50" value={selectedLanguage} onChange={onLanguageChange}>
+          <select className="px-3 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50" value={selectedLanguage} disabled={readOnly} onChange={onLanguageChange}>
             {Object.entries(LANGUAGE_CONFIG).map(([key, lang]) => (
               <option key={key} value={key} disabled={!lang.installed} className={!lang.installed ? "text-gray-400" : "text-gray-900"}>
                 {lang.name}
@@ -42,7 +43,7 @@ function CodeEditorPanel({
             </button>
             {showInfo && (
               <div className="absolute top-full left-0 mt-2 w-64 p-3 bg-white border border-gray-200 rounded-lg shadow-lg z-10 text-xs text-gray-600">
-                Options depend on your locally installed compilers.
+                Code runs in an online sandbox (Python 3.12, Java 21, C++ GCC 13). A run can take up to 30 seconds when the service is busy. Avoid putting passwords or private data in it.
               </div>
             )}
           </div>
@@ -58,7 +59,7 @@ function CodeEditorPanel({
             <BugIcon className="size-4" />
             Debug
           </button>
-          <button className="px-3 py-1.5 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled={isRunning} onClick={onRunCode}>
+          <button className="px-3 py-1.5 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled={isRunning || readOnly} onClick={onRunCode}>
             {isRunning ? (
               <>
                 <Loader2Icon className="size-4 animate-spin" />
@@ -82,6 +83,7 @@ function CodeEditorPanel({
           onChange={(value) => onCodeChange(value)}
           theme="vs-dark"
           options={{
+            readOnly,
             fontSize: 16,
             lineNumbers: "on",
             scrollBeyondLastLine: false,

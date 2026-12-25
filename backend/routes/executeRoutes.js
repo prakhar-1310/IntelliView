@@ -1,108 +1,37 @@
 import express from "express";
-import { exec } from "child_process";
-import fs from "fs/promises";
-import path from "path";
-import os from "os";
-import crypto from "crypto";
+import { protectRoute } from "../src/middleware/protectRoute.js";
+import { rateLimit } from "../src/middleware/rateLimit.js";
+import { isSupportedLanguage, runCode, RunnerUnavailableError } from "../src/lib/wandbox.js";
 
 const router = express.Router();
 
-// Helper to execute commands with a timeout
-const runCommand = (command, timeout = 15000) => {
-  return new Promise((resolve) => {
-    exec(command, { timeout }, (error, stdout, stderr) => {
-      if (error) {
-        if (error.killed) {
-          resolve({ success: false, error: "Execution Timed Out (15s limit exceeded)" });
-        } else {
-          resolve({ success: false, error: stderr || error.message });
-        }
-      } else {
-        resolve({ success: true, output: stdout, error: stderr });
-      }
-    });
-  });
-};
+const MAX_SOURCE_BYTES = 50_000;
 
-router.get("/compilers", async (req, res) => {
-  const checkCompiler = async (command) => {
-    const result = await runCommand(command, 2000);
-    return result.success;
-  };
+router.post("/", protectRoute, rateLimit({ max: 10, windowMs: 60_000 }), async (req, res) => {
+  const { language, files } = req.body ?? {};
+  const code = files?.[0]?.content;
 
-  const [python, java, cpp] = await Promise.all([
-    checkCompiler("python --version"),
-    checkCompiler("javac -version"),
-    checkCompiler("g++ --version")
-  ]);
-
-  res.json({
-    python,
-    java,
-    cpp
-  });
-});
-
-router.post("/", async (req, res) => {
-  const { language, files } = req.body;
-  if (!files || files.length === 0) {
+  if (typeof code !== "string" || !code.trim()) {
     return res.status(400).json({ success: false, error: "No code provided" });
   }
-
-  const code = files[0].content;
-  const tempId = crypto.randomUUID();
-  const tempDir = path.join(os.tmpdir(), "intelliview_exec", tempId);
+  if (!isSupportedLanguage(language)) {
+    return res.status(400).json({ success: false, error: `Unsupported language: ${language}` });
+  }
+  if (Buffer.byteLength(code) > MAX_SOURCE_BYTES) {
+    return res.status(413).json({ success: false, error: "Code is too long to run" });
+  }
 
   try {
-    await fs.mkdir(tempDir, { recursive: true });
-
-    if (language === "python") {
-      const filePath = path.join(tempDir, "main.py");
-      await fs.writeFile(filePath, code);
-      const result = await runCommand(`python "${filePath}"`);
-      return res.json({ run: result });
-    } 
-    else if (language === "java") {
-      // Find class name or default to Main
-      const classMatch = code.match(/public\s+class\s+([A-Za-z0-9_]+)/);
-      const className = classMatch ? classMatch[1] : "Main";
-      const filePath = path.join(tempDir, `${className}.java`);
-      
-      await fs.writeFile(filePath, code);
-      const compileResult = await runCommand(`javac "${filePath}"`);
-      if (!compileResult.success) {
-        return res.json({ run: compileResult }); // Compilation error
-      }
-      
-      const result = await runCommand(`java -cp "${tempDir}" ${className}`);
-      return res.json({ run: result });
+    res.json({ run: await runCode(language, code) });
+  } catch (error) {
+    console.error("Execution error:", error.message);
+    if (error instanceof RunnerUnavailableError) {
+      return res.status(503).json({
+        success: false,
+        error: "The code runner is unavailable right now. Please try again in a minute.",
+      });
     }
-    else if (language === "cpp" || language === "c++") {
-      const filePath = path.join(tempDir, "main.cpp");
-      const outPath = path.join(tempDir, "main.exe");
-      await fs.writeFile(filePath, code);
-      
-      const compileResult = await runCommand(`g++ "${filePath}" -o "${outPath}"`);
-      if (!compileResult.success) {
-        return res.json({ run: compileResult });
-      }
-      
-      const result = await runCommand(`"${outPath}"`);
-      return res.json({ run: result });
-    }
-    else {
-      return res.json({ run: { success: false, error: `Language ${language} not supported by local executor` } });
-    }
-  } catch (err) {
-    console.error("Execution error:", err);
-    return res.status(500).json({ success: false, error: "Internal server error during execution" });
-  } finally {
-    // Cleanup
-    try {
-      await fs.rm(tempDir, { recursive: true, force: true });
-    } catch (cleanupErr) {
-      console.error("Cleanup error:", cleanupErr);
-    }
+    res.status(500).json({ success: false, error: "Internal server error during execution" });
   }
 });
 

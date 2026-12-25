@@ -1,6 +1,6 @@
 import express from 'express';
 import { getPlatformStats, getAllPlatformStats, saveUsernames, getUsernames } from '../controllers/codefolioController.js';
-import { requireAuth } from '@clerk/express';
+import { protectRoute } from '../middleware/protectRoute.js';
 
 const router = express.Router();
 
@@ -11,9 +11,9 @@ router.get('/platform', getPlatformStats);
 router.post('/all', getAllPlatformStats);
 
 // Save CodeFolio usernames
-router.post('/usernames', requireAuth(), saveUsernames);
+router.post('/usernames', protectRoute, saveUsernames);
 
 // Get CodeFolio usernames
-router.get('/usernames', requireAuth(), getUsernames);
+router.get('/usernames', protectRoute, getUsernames);
 
 export default router;

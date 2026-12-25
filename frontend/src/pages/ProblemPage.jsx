@@ -13,6 +13,7 @@ import { getMistakesAndCorrectionFromGrok } from "../lib/grok";
 import OutputPanel from "../components/OutputPanel";
 import CodeEditorPanel from "../components/CodeEditorPanel";
 import { executeCode } from "../lib/executor";
+import { normalizeOutput } from "../lib/utils";
 
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
@@ -79,6 +80,7 @@ function ProblemPage() {
   const [output, setOutput] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
   const [isAccepted, setIsAccepted] = useState(false);
+  const loadedProblemIdRef = useRef(null);
 
   // Fetch problems from database
   const { data: dbProblems } = useQuery({
@@ -104,16 +106,20 @@ function ProblemPage() {
     const problem = problemsWithSequence.find(p => p.id === id);
     if (problem) {
       setCurrentProblem(problem);
-      setCode(problem.starterCode?.[selectedLanguage] || "");
+      // Only when opening a problem: the list refetches in the background, and that
+      // must not replace what the user has written
+      if (loadedProblemIdRef.current !== id) {
+        loadedProblemIdRef.current = id;
+        setCode(problem.starterCode?.[selectedLanguage] || "");
+        setOutput(null);
+      }
     }
   }, [id, selectedLanguage, dbProblems]);
 
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
     setSelectedLanguage(newLang);
-    if (currentProblem?.starterCode?.[newLang]) {
-      setCode(currentProblem.starterCode[newLang]);
-    }
+    setCode(currentProblem?.starterCode?.[newLang] || "");
     setOutput(null);
     setIsAccepted(false);
   };
@@ -135,24 +141,6 @@ function ProblemPage() {
       spread: 250,
       origin: { x: 0.8, y: 0.6 },
     });
-  };
-
-  const normalizeOutput = (output) => {
-    // normalize output for comparison (trim whitespace, handle different spacing)
-    return output
-      .trim()
-      .split("\n")
-      .map((line) =>
-        line
-          .trim()
-          // remove spaces after [ and before ]
-          .replace(/\[\s+/g, "[")
-          .replace(/\s+\]/g, "]")
-          // normalize spaces around commas to single space after comma
-          .replace(/\s*,\s*/g, ",")
-      )
-      .filter((line) => line.length > 0)
-      .join("\n");
   };
 
   const checkIfTestsPassed = (actualOutput, expectedOutput) => {

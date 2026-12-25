@@ -343,7 +343,7 @@ function AdminSessionsPage() {
                 {/* CARD ACTIONS */}
                 <div className="p-4 bg-white border-t border-gray-100 flex items-center gap-2">
                   <button
-                    onClick={() => navigate(`/session/${sess._id}`)}
+                    onClick={() => navigate(`/session/${sess._id}?observe=1`)}
                     className="flex-1 py-2 px-3 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5"
                   >
                     <ExternalLinkIcon className="size-3.5" />
