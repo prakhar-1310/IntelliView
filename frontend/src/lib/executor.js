@@ -1,10 +1,6 @@
-import axios from "axios";
+import axiosInstance from "./axios";
 
-const LANGUAGE_VERSIONS = {
-  python: { language: "python", version: "3.10.0" },
-  java: { language: "java", version: "15.0.2" },
-  cpp: { language: "cpp", version: "10.2.0" },
-};
+const SUPPORTED_LANGUAGES = ["python", "java", "cpp"];
 
 /**
  * @param {string} language - programming language
@@ -13,18 +9,15 @@ const LANGUAGE_VERSIONS = {
  */
 export async function executeCode(language, code) {
   try {
-    const languageConfig = LANGUAGE_VERSIONS[language];
-
-    if (!languageConfig) {
+    if (!SUPPORTED_LANGUAGES.includes(language)) {
       return {
         success: false,
         error: `Unsupported language: ${language}`,
       };
     }
 
-    const response = await axios.post("http://localhost:3000/api/execute", {
-      language: languageConfig.language,
-      version: languageConfig.version,
+    const response = await axiosInstance.post("/execute", {
+      language,
       files: [
         {
           name: `main.${getFileExtension(language)}`,
@@ -60,7 +53,7 @@ export async function executeCode(language, code) {
   } catch (error) {
     return {
       success: false,
-      error: error.response?.data?.error || `Failed to execute code: ${error.message}`,
+      error: error.response?.data?.error || error.response?.data?.message || `Failed to execute code: ${error.message}`,
     };
   }
 }

@@ -17,6 +17,6 @@ export const LANGUAGE_CONFIG = {
     name: "C++",
     icon: "/cpp.png",
     monacoLang: "cpp",
-    installed: false,
+    installed: true,
   },
 };

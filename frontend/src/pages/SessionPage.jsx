@@ -1,12 +1,14 @@
 import { useUser } from "@clerk/clerk-react";
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useEndSession, useJoinSession, useSessionById, useLeaveSession } from "../hooks/useSessions";
 import { PROBLEMS } from "../data/problems";
 import { executeCode } from "../lib/executor";
 import Navbar from "../components/Navbar";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import { getDifficultyBadgeClass } from "../lib/utils";
+import { getDifficultyBadgeClass, normalizeOutput } from "../lib/utils";
+import { isAdmin } from "../lib/admin";
+import { sessionApi } from "../api/sessions";
 import { Loader2Icon, LogOutIcon, PhoneOffIcon, ShareIcon, CheckIcon } from "lucide-react";
 import CodeEditorPanel from "../components/CodeEditorPanel";
 import OutputPanel from "../components/OutputPanel";
@@ -21,6 +23,11 @@ function SessionPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useUser();
+  const [searchParams] = useSearchParams();
+  const [joinError, setJoinError] = useState("");
+  const [isObserver, setIsObserver] = useState(false);
+  const joinRequestedRef = useRef(false); // one join/observe request per visit
+  const hasCodeRef = useRef(false); // true once the editor holds starter or synced code
   const [output, setOutput] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
   const [isAccepted, setIsAccepted] = useState(false);
@@ -44,12 +51,19 @@ function SessionPage() {
   const isHost = session?.host?.clerkId === user?.id;
   const isParticipant = session?.participant?.clerkId === user?.id;
 
-  const { call, channel, chatClient, isInitializingCall, streamClient } = useStreamClient(
-    session,
-    loadingSession,
-    isHost,
-    isParticipant
-  );
+  const wantsToObserve =
+    searchParams.get("observe") === "1" && isAdmin(user) && !isHost && !isParticipant;
+
+  const role = isHost ? "host" : isParticipant ? "participant" : isObserver ? "observer" : null;
+
+  const { call, channel, chatClient, isInitializingCall, streamClient } = useStreamClient({
+    callId: session?.callId,
+    status: session?.status,
+    role,
+  });
+
+  // Until the shared code has loaded, typing would overwrite the other person's work
+  const isReadOnly = role === null || role === "observer" || isInitializingCall;
 
   // Combine static and database problems and find current problem
   useEffect(() => {
@@ -71,7 +85,7 @@ function SessionPage() {
   //   : null;
 
   const [selectedLanguage, setSelectedLanguage] = useState("python");
-  const [code, setCode] = useState(problemData?.starterCode?.[selectedLanguage] || "");
+  const [code, setCode] = useState("");
 
   // Sync code changes via Stream chat
   const syncCodeChange = async (newCode, language) => {
@@ -89,6 +103,18 @@ function SessionPage() {
     }
   };
 
+  // Catch up with the code written before this user connected
+  useEffect(() => {
+    if (!channel) return;
+
+    const latest = channel.state.messages.findLast((m) => m.sync_type === "code_change");
+    if (latest?.code_content === undefined) return;
+
+    hasCodeRef.current = true;
+    setCode(latest.code_content);
+    if (latest.code_language) setSelectedLanguage(latest.code_language);
+  }, [channel]);
+
   // Listen for code changes from other users
   useEffect(() => {
     if (!channel || !user?.id) return;
@@ -101,6 +127,7 @@ function SessionPage() {
           clearTimeout(window.codeChangeTimeout);
           
           if (message.code_content !== undefined) {
+            hasCodeRef.current = true;
             setCode(message.code_content);
           }
           if (message.code_language) {
@@ -111,13 +138,10 @@ function SessionPage() {
             try {
               const outputData = JSON.parse(message.output_result);
               setOutput(outputData);
+              setIsAccepted(Boolean(message.accepted_status));
             } catch (error) {
               console.error('Failed to parse output:', error);
             }
-          }
-        } else if (message.sync_type === 'accepted_change') {
-          if (message.accepted_status) {
-            setIsAccepted(true);
           }
         }
       }
@@ -132,12 +156,22 @@ function SessionPage() {
   // auto-join session if user is not already a participant and not the host
   useEffect(() => {
     if (!session || !user || loadingSession) return;
-    if (isHost || isParticipant) return;
+    if (isHost || isParticipant || session.status !== "active") return;
+    // also stays set after leaving, so a late refetch cannot join the user again
+    if (joinRequestedRef.current) return;
+    joinRequestedRef.current = true;
 
-    joinSessionMutation.mutate(id, { onSuccess: refetch });
+    const onError = (error) =>
+      setJoinError(error.response?.data?.message || "Failed to join session");
+
+    if (wantsToObserve) {
+      sessionApi.observeSession(id).then(() => setIsObserver(true)).catch(onError);
+    } else {
+      joinSessionMutation.mutateAsync(id).then(() => refetch(), onError);
+    }
 
     // remove the joinSessionMutation, refetch from dependencies to avoid infinite loop
-  }, [session, user, loadingSession, isHost, isParticipant, id]);
+  }, [session, user, loadingSession, isHost, isParticipant, wantsToObserve, id]);
 
   // redirect the "participant" when session ends
   useEffect(() => {
@@ -146,15 +180,17 @@ function SessionPage() {
     if (session.status === "completed") navigate("/dashboard");
   }, [session, loadingSession, navigate]);
 
-  // update code when problem loads or changes
+  // show starter code once; problem list refetches must not replace the code being written
   useEffect(() => {
-    if (problemData?.starterCode?.[selectedLanguage]) {
-      setCode(problemData.starterCode[selectedLanguage]);
-    }
+    if (hasCodeRef.current || !problemData?.starterCode?.[selectedLanguage]) return;
+    hasCodeRef.current = true;
+    setCode(problemData.starterCode[selectedLanguage]);
   }, [problemData, selectedLanguage]);
 
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
+    clearTimeout(window.codeChangeTimeout); // drop a pending sync of the old language
+    hasCodeRef.current = true;
     setSelectedLanguage(newLang);
     // use problem-specific starter code
     const starterCode = problemData?.starterCode?.[newLang] || "";
@@ -165,6 +201,9 @@ function SessionPage() {
   };
 
   const handleCodeChange = (value) => {
+    // the editor also reports changes it was given (synced code); only send on real typing
+    if (isReadOnly || (value || '') === code) return;
+    hasCodeRef.current = true;
     setCode(value || '');
     // Sync code change with debouncing
     clearTimeout(window.codeChangeTimeout);
@@ -181,54 +220,33 @@ function SessionPage() {
     const result = await executeCode(selectedLanguage, code);
     setOutput(result);
     
-    let accepted = false;
     // Check if output matches expected output
-    if (result.success && problemData?.expectedOutput?.[selectedLanguage]) {
-      const expectedOutput = problemData.expectedOutput[selectedLanguage].trim();
-      const actualOutput = result.output.trim();
-      
-      if (actualOutput === expectedOutput) {
-        setIsAccepted(true);
-        accepted = true;
-      }
-    }
+    const expectedOutput = problemData?.expectedOutput?.[selectedLanguage];
+    const accepted =
+      result.success &&
+      Boolean(expectedOutput) &&
+      normalizeOutput(result.output) === normalizeOutput(expectedOutput);
+    setIsAccepted(accepted);
     
     setIsRunning(false);
     
     // Sync output and acceptance status to other users
-    syncOutput(result);
-    if (accepted) {
-      syncAccepted(true);
-    }
+    syncOutput(result, accepted);
   };
 
   // Sync output results
-  const syncOutput = async (outputResult) => {
+  const syncOutput = async (outputResult, accepted) => {
     if (!channel || !user?.id) return;
     
     try {
       await channel.sendMessage({
         text: `Code executed by ${user.firstName || 'User'}`,
         output_result: JSON.stringify(outputResult),
+        accepted_status: accepted,
         sync_type: 'output_change'
       });
     } catch (error) {
       console.error('Failed to sync output:', error);
-    }
-  };
-
-  // Sync accepted status
-  const syncAccepted = async (accepted) => {
-    if (!channel || !user?.id) return;
-    
-    try {
-      await channel.sendMessage({
-        text: `Problem ${accepted ? 'solved' : 'attempted'} by ${user.firstName || 'User'}`,
-        accepted_status: accepted,
-        sync_type: 'accepted_change'
-      });
-    } catch (error) {
-      console.error('Failed to sync accepted status:', error);
     }
   };
 
@@ -241,6 +259,7 @@ function SessionPage() {
 
   const handleLeaveSession = () => {
     if (confirm("Are you sure you want to leave this session?")) {
+      joinRequestedRef.current = true; // do not auto-join again while leaving
       leaveSessionMutation.mutate(id, { onSuccess: () => navigate("/dashboard") });
     }
   };
@@ -441,6 +460,7 @@ function SessionPage() {
                       onLanguageChange={handleLanguageChange}
                       onCodeChange={handleCodeChange}
                       onRunCode={handleRunCode}
+                      readOnly={isReadOnly}
                     />
                   </Panel>
 
@@ -459,7 +479,20 @@ function SessionPage() {
           {/* RIGHT PANEL - VIDEO CALLS & CHAT */}
           <Panel defaultSize={50} minSize={30}>
             <div className="h-full bg-gray-50 p-4 overflow-auto">
-              {isInitializingCall ? (
+              {joinError ? (
+                <div className="h-full flex items-center justify-center">
+                  <div className="border border-gray-200 rounded-lg bg-white shadow-xl max-w-md p-6 text-center">
+                    <h2 className="text-2xl font-bold">Unable to join</h2>
+                    <p className="text-gray-900/70 mt-2">{joinError}</p>
+                    <button
+                      onClick={() => navigate("/dashboard")}
+                      className="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors font-medium"
+                    >
+                      Back to dashboard
+                    </button>
+                  </div>
+                </div>
+              ) : isInitializingCall ? (
                 <div className="h-full flex items-center justify-center">
                   <div className="text-center">
                     <Loader2Icon className="w-12 h-12 mx-auto animate-spin text-primary mb-4" />
@@ -482,7 +515,7 @@ function SessionPage() {
                 <div className="h-full">
                   <StreamVideo client={streamClient}>
                     <StreamCall call={call}>
-                      <VideoCallUI chatClient={chatClient} channel={channel} />
+                      <VideoCallUI chatClient={chatClient} channel={channel} isObserver={isObserver} />
                     </StreamCall>
                   </StreamVideo>
                 </div>

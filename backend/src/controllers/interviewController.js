@@ -46,6 +46,7 @@ export const saveInterviewReport = async (req, res) => {
       strengths: report.strengths || [],
       areasToImprove: report.areasToImprove || [],
       questionAnalysis,
+      visualAnalysis: report.visualAnalysis,
       durationMinutes,
     });
 

@@ -1,5 +1,6 @@
 import {
   CallControls,
+  CancelCallButton,
   CallingState,
   SpeakerLayout,
   useCallStateHooks,
@@ -12,7 +13,7 @@ import { Channel, Chat, MessageInput, MessageList, Thread, Window } from "stream
 import "@stream-io/video-react-sdk/dist/css/styles.css";
 import "stream-chat-react/dist/css/v2/index.css";
 
-function VideoCallUI({ chatClient, channel }) {
+function VideoCallUI({ chatClient, channel, isObserver }) {
   const navigate = useNavigate();
   const { useCallCallingState, useParticipantCount } = useCallStateHooks();
   const callingState = useCallCallingState();
@@ -58,7 +59,11 @@ function VideoCallUI({ chatClient, channel }) {
         </div>
 
         <div className="bg-white p-3 rounded-lg shadow flex justify-center">
-          <CallControls onLeave={() => navigate("/dashboard")} />
+          {isObserver ? (
+            <CancelCallButton onLeave={() => navigate("/admin/sessions")} />
+          ) : (
+            <CallControls onLeave={() => navigate("/dashboard")} />
+          )}
         </div>
       </div>
 

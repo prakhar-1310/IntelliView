@@ -277,6 +277,7 @@ function MockInterviewPage() {
   // Frame Capture for AI Visual Analysis
   const framesRef = useRef([]);
   const frameIntervalRef = useRef(null);
+  const endTimeRef = useRef(null);
 
   useEffect(() => {
     currentAnswerRef.current = currentAnswer;
@@ -413,13 +414,16 @@ function MockInterviewPage() {
   }, []);
 
   const captureFrame = useCallback(() => {
-    if (liveVideoRef.current && framesRef.current.length < 5) {
+    const video = liveVideoRef.current;
+    // videoWidth is 0 until the camera delivers a picture; skip those blank frames
+    if (video?.videoWidth && framesRef.current.length < 5) {
+      const scale = Math.min(1, 480 / video.videoWidth); // keeps the upload small
       const canvas = document.createElement("canvas");
-      canvas.width = liveVideoRef.current.videoWidth || 640;
-      canvas.height = liveVideoRef.current.videoHeight || 480;
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
       const ctx = canvas.getContext("2d");
-      if (ctx && canvas.width > 0) {
-        ctx.drawImage(liveVideoRef.current, 0, 0, canvas.width, canvas.height);
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const base64 = canvas.toDataURL("image/jpeg", 0.5);
         if (base64.length > 50) {
           framesRef.current.push(base64);
@@ -484,6 +488,8 @@ function MockInterviewPage() {
       setManualText("");
       setAnswerSubmitted(false);
       setStartTime(Date.now());
+      endTimeRef.current = null;
+      framesRef.current = [];
       setVideoUrl(null);
       setStage("interview");
       startCameraAndRecording();
@@ -516,7 +522,8 @@ function MockInterviewPage() {
   const handleEvaluate = async (finalAnswers, finalQs = questions) => {
     setStage("evaluating");
     const topicObj = getTopicObj();
-    const durationMinutes = startTime ? Math.round((Date.now() - startTime) / 60000) : 0;
+    endTimeRef.current ??= Date.now(); // a retry must not make the interview longer
+    const durationMinutes = startTime ? Math.round((endTimeRef.current - startTime) / 60000) : 0;
     const questionsAndAnswers = finalQs.map((q, i) => ({
       id: q.id, question: q.question, idealAnswer: q.idealAnswer,
       candidateAnswer: finalAnswers[i] || "",
@@ -547,8 +554,8 @@ function MockInterviewPage() {
       speak(`Interview complete! Your score is ${data.evaluation.overallScore} out of 100. Grade: ${data.evaluation.grade}.`);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to evaluate. Please try again.");
-      setStage("interview");
+      toast.error("Failed to evaluate. Your answers are kept.");
+      setStage("evaluation-failed");
     }
   };
 
@@ -587,7 +594,8 @@ function MockInterviewPage() {
           summary: res.interview.summary,
           strengths: res.interview.strengths,
           areasToImprove: res.interview.areasToImprove,
-          questionAnalysis: res.interview.questionAnalysis
+          questionAnalysis: res.interview.questionAnalysis,
+          visualAnalysis: res.interview.visualAnalysis,
         });
         setSelectedTopic(res.interview.topic);
         setDifficulty(res.interview.difficulty);
@@ -1205,6 +1213,34 @@ function MockInterviewPage() {
         </div>
       )}
 
+      {/* ── EVALUATION FAILED STAGE ───────────────────────────────────────────── */}
+      {stage === "evaluation-failed" && (
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col items-center justify-center min-h-[70vh] gap-6 text-center">
+            <AlertCircleIcon className="size-16 text-[#d63031]" />
+            <div>
+              <h2 className="text-3xl font-serif font-light text-[#451a21] mb-3">We couldn't create your report</h2>
+              <p className="text-black/50">Your {questions.length} answers are safe. Wait a moment, then try again.</p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => handleEvaluate(answers)}
+                className="flex items-center gap-3 px-8 py-4 bg-[#451a21] text-white font-bold text-[10px] tracking-wider uppercase hover:bg-[#d4af37] transition-all duration-300 shadow-lg"
+              >
+                <RefreshCcwIcon className="size-4" />
+                Retry
+              </button>
+              <button
+                onClick={handleReset}
+                className="px-8 py-4 border border-black/15 text-black/50 hover:text-[#451a21] font-bold text-[10px] tracking-wider uppercase transition-all"
+              >
+                Discard & start over
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── REPORT STAGE ──────────────────────────────────────────────────────── */}
       {stage === "report" && report && (
         <>
@@ -1348,36 +1384,36 @@ function MockInterviewPage() {
                     </a>
                   </div>
                 </div>
+              </div>
+            )}
 
-                {report.visualAnalysis && (
-                  <div className="w-full bg-white border border-[#451a21]/10 rounded-sm shadow-sm p-6 mt-2">
-                    <div className="flex items-center gap-3 mb-5">
-                      <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center shrink-0">
-                        <CameraIcon className="size-4 text-white" />
-                      </div>
-                      <h4 className="font-serif text-[#451a21] text-xl font-light">AI Visual Analysis</h4>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                      <div className="bg-[#fdfcfb] p-4 border border-black/5 rounded-sm flex flex-col gap-1.5 shadow-sm">
-                        <span className="text-[10px] uppercase font-bold text-black/40 tracking-wider">Nervousness</span>
-                        <span className="text-base font-medium text-[#451a21]">{report.visualAnalysis.nervousness || "N/A"}</span>
-                      </div>
-                      <div className="bg-[#fdfcfb] p-4 border border-black/5 rounded-sm flex flex-col gap-1.5 shadow-sm">
-                        <span className="text-[10px] uppercase font-bold text-black/40 tracking-wider">Eye Contact</span>
-                        <span className="text-base font-medium text-[#451a21]">{report.visualAnalysis.eyeContact || "N/A"}</span>
-                      </div>
-                      <div className="bg-[#fdfcfb] p-4 border border-black/5 rounded-sm flex flex-col gap-1.5 shadow-sm">
-                        <span className="text-[10px] uppercase font-bold text-black/40 tracking-wider">Attire</span>
-                        <span className="text-base font-medium text-[#451a21]">{report.visualAnalysis.attire || "N/A"}</span>
-                      </div>
-                    </div>
-                    <div className="bg-black/5 p-4 rounded-sm border-l-4 border-[#d4af37]">
-                      <p className="text-sm text-black/70 leading-relaxed italic">
-                        "{report.visualAnalysis.feedback}"
-                      </p>
-                    </div>
+            {report.visualAnalysis && (
+              <div className="w-full bg-white border border-[#451a21]/10 rounded-sm shadow-sm p-6 mb-8">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center shrink-0">
+                    <CameraIcon className="size-4 text-white" />
                   </div>
-                )}
+                  <h4 className="font-serif text-[#451a21] text-xl font-light">AI Visual Analysis</h4>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                  <div className="bg-[#fdfcfb] p-4 border border-black/5 rounded-sm flex flex-col gap-1.5 shadow-sm">
+                    <span className="text-[10px] uppercase font-bold text-black/40 tracking-wider">Nervousness</span>
+                    <span className="text-base font-medium text-[#451a21]">{report.visualAnalysis.nervousness || "N/A"}</span>
+                  </div>
+                  <div className="bg-[#fdfcfb] p-4 border border-black/5 rounded-sm flex flex-col gap-1.5 shadow-sm">
+                    <span className="text-[10px] uppercase font-bold text-black/40 tracking-wider">Eye Contact</span>
+                    <span className="text-base font-medium text-[#451a21]">{report.visualAnalysis.eyeContact || "N/A"}</span>
+                  </div>
+                  <div className="bg-[#fdfcfb] p-4 border border-black/5 rounded-sm flex flex-col gap-1.5 shadow-sm">
+                    <span className="text-[10px] uppercase font-bold text-black/40 tracking-wider">Attire</span>
+                    <span className="text-base font-medium text-[#451a21]">{report.visualAnalysis.attire || "N/A"}</span>
+                  </div>
+                </div>
+                <div className="bg-black/5 p-4 rounded-sm border-l-4 border-[#d4af37]">
+                  <p className="text-sm text-black/70 leading-relaxed italic">
+                    "{report.visualAnalysis.feedback}"
+                  </p>
+                </div>
               </div>
             )}
 
