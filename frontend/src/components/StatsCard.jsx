@@ -6,8 +6,8 @@ function StatsCards({ activeSessionsCount, recentSessionsCount }) {
       {/* Active Count */}
       <div className="ui-card p-6">
         <div className="flex items-center justify-between mb-4">
-          <div className="size-12 bg-[#451a21]/5 rounded-full flex items-center justify-center">
-            <UsersIcon className="size-6 text-[#451a21]" />
+          <div className="size-12 bg-primary/5 rounded-full flex items-center justify-center">
+            <UsersIcon className="size-6 text-primary" />
           </div>
           <div className="ui-tag">Live</div>
         </div>
@@ -18,8 +18,8 @@ function StatsCards({ activeSessionsCount, recentSessionsCount }) {
       {/* Recent Count */}
       <div className="ui-card p-6">
         <div className="flex items-center justify-between mb-4">
-          <div className="size-12 bg-[#d4af37]/10 rounded-full flex items-center justify-center">
-            <TrophyIcon className="size-6 text-[#d4af37]" />
+          <div className="size-12 bg-secondary/10 rounded-full flex items-center justify-center">
+            <TrophyIcon className="size-6 text-secondary" />
           </div>
         </div>
         <div className="ui-stat mb-1">{recentSessionsCount}</div>

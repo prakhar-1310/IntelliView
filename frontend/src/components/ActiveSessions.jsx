@@ -1,8 +1,5 @@
 import {
-  ArrowRightIcon,
   Code2Icon,
-  CrownIcon,
-  SparklesIcon,
   UsersIcon,
   ZapIcon,
   LoaderIcon,
@@ -23,7 +20,7 @@ function ActiveSessions({ count, isLoading }) {
   const handleJoinByCode = (code) => {
     setJoinError("");
     joinByCodeMutation.mutate(
-      { code },
+      code,
       {
         onSuccess: (data) => {
           setShowCodeModal(false);

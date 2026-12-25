@@ -3,8 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Navbar from "../components/Navbar";
-import { useQuery } from "@tanstack/react-query";
-import { problemApi } from "../api/problems";
+import { useProblems } from "../hooks/useProblems";
 
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ProblemDescription from "../components/ProblemDescription";
@@ -48,8 +47,8 @@ function ProblemPage() {
   const id = decodeURIComponent(useParams().id);
   const router = useRouter();
 
-  const [currentProblem, setCurrentProblem] = useState(null);
-  const [allProblems, setAllProblems] = useState([]);
+  const { problems, isLoading: isLoadingProblems } = useProblems();
+  const currentProblem = problems.find((p) => p.id === id);
   const [selectedLanguage, setSelectedLanguage] = useState("python");
   const [code, setCode] = useState("");
   const [output, setOutput] = useState(null);
@@ -58,38 +57,15 @@ function ProblemPage() {
   const loadedProblemIdRef = useRef(null);
   const draftsRef = useRef({}); // code per language, so switching language loses nothing
 
-  // Fetch problems from database
-  const { data: dbProblems, isLoading: isLoadingProblems } = useQuery({
-    queryKey: ["problems"],
-    queryFn: problemApi.getProblems,
-  });
-
-  // Number the problems
+  // Only when opening a problem: the list refetches in the background, and that must not
+  // replace what the user has written
   useEffect(() => {
-    const problems = dbProblems?.problems || [];
-    
-    // Add sequence number but keep original ID
-    const problemsWithSequence = problems.map((problem, index) => ({
-      ...problem,
-      sequenceNumber: index + 1,
-    }));
-    
-    setAllProblems(problemsWithSequence);
-    
-    // Find current problem by original ID
-    const problem = problemsWithSequence.find(p => p.id === id);
-    if (problem) {
-      setCurrentProblem(problem);
-      // Only when opening a problem: the list refetches in the background, and that
-      // must not replace what the user has written
-      if (loadedProblemIdRef.current !== id) {
-        loadedProblemIdRef.current = id;
-        draftsRef.current = {};
-        setCode(problem.starterCode?.[selectedLanguage] || "");
-        setOutput(null);
-      }
-    }
-  }, [id, selectedLanguage, dbProblems]);
+    if (!currentProblem || loadedProblemIdRef.current === id) return;
+    loadedProblemIdRef.current = id;
+    draftsRef.current = {};
+    setCode(currentProblem.starterCode?.[selectedLanguage] || "");
+    setOutput(null);
+  }, [id, currentProblem, selectedLanguage]);
 
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
@@ -106,24 +82,9 @@ function ProblemPage() {
   };
 
   const triggerConfetti = () => {
-    confetti({
-      particleCount: 80,
-      spread: 250,
-      origin: { x: 0.2, y: 0.6 },
-    });
-
-    confetti({
-      particleCount: 80,
-      spread: 250,
-      origin: { x: 0.8, y: 0.6 },
-    });
-  };
-
-  const checkIfTestsPassed = (actualOutput, expectedOutput) => {
-    const normalizedActual = normalizeOutput(actualOutput);
-    const normalizedExpected = normalizeOutput(expectedOutput);
-
-    return normalizedActual == normalizedExpected;
+    for (const x of [0.2, 0.8]) {
+      confetti({ particleCount: 80, spread: 250, origin: { x, y: 0.6 } });
+    }
   };
 
   const handleRunCode = async () => {
@@ -135,23 +96,17 @@ function ProblemPage() {
     setOutput(result);
     setIsRunning(false);
 
-    // check if code executed successfully and matches expected output
+    if (!result.success) return toast.error("Code execution failed!");
 
-    if (result.success) {
-      const expectedOutput = currentProblem?.expectedOutput?.[selectedLanguage];
-      if (expectedOutput) {
-        const testsPassed = checkIfTestsPassed(result.output, expectedOutput);
-        
-        if (testsPassed) {
-          setIsAccepted(true);
-          triggerConfetti();
-          toast.success("All tests passed! Great job!");
-        } else {
-          toast.error("Tests failed. Check your output!");
-        }
-      }
+    const expectedOutput = currentProblem.expectedOutput?.[selectedLanguage];
+    if (!expectedOutput) return;
+
+    if (normalizeOutput(result.output) === normalizeOutput(expectedOutput)) {
+      setIsAccepted(true);
+      triggerConfetti();
+      toast.success("All tests passed! Great job!");
     } else {
-      toast.error("Code execution failed!");
+      toast.error("Tests failed. Check your output!");
     }
   };
 
@@ -180,12 +135,10 @@ function ProblemPage() {
           {/* left panel- problem desc */}
           <Panel defaultSize={40} minSize={30}>
             <div className="relative h-full">
-              {/* Removed upper hint button, only header hint remains */}
               <ProblemDescription
                 problem={currentProblem}
-                currentProblemId={currentProblem?.id}
                 onProblemChange={handleProblemChange}
-                allProblems={allProblems}
+                allProblems={problems}
                 isAccepted={isAccepted}
               />
             </div>

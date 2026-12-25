@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { StreamVideoClient } from "@stream-io/video-react-sdk";
 import { StreamChat } from "stream-chat";
 import toast from "react-hot-toast";
-import { initializeStreamClient, disconnectStreamClient } from "../lib/stream";
 import { sessionApi } from "../api/sessions";
 
-// The Stream clients are shared singletons, so connects and disconnects run one at a time.
+const apiKey = process.env.NEXT_PUBLIC_STREAM_API_KEY;
+
+// The chat client is a shared singleton, so connects and disconnects run one at a time.
 // Otherwise a late cleanup could disconnect the connection that replaced it.
 let pendingWork = Promise.resolve();
 
@@ -32,6 +34,7 @@ function useStreamClient({ callId, status, role }) {
     if (!callId || !role || status !== "active") return;
 
     let cancelled = false;
+    let videoClient = null;
     let videoCall = null;
     let chatClientInstance = null;
 
@@ -45,8 +48,8 @@ function useStreamClient({ callId, status, role }) {
         const tokenProvider = async () => (await sessionApi.getStreamToken()).token;
         const streamUser = { id: userId, name: userName, image: userImage };
 
-        const client = await initializeStreamClient(streamUser, tokenProvider);
-        videoCall = client.call("default", callId);
+        videoClient = new StreamVideoClient({ apiKey, user: streamUser, tokenProvider });
+        videoCall = videoClient.call("default", callId);
 
         if (role === "observer") {
           // set before joining, so the call's defaults do not turn them on
@@ -56,10 +59,10 @@ function useStreamClient({ callId, status, role }) {
 
         await videoCall.join({ create: role !== "observer" });
         if (cancelled) return;
-        setStreamClient(client);
+        setStreamClient(videoClient);
         setCall(videoCall);
 
-        chatClientInstance = StreamChat.getInstance(process.env.NEXT_PUBLIC_STREAM_API_KEY);
+        chatClientInstance = StreamChat.getInstance(apiKey);
         await chatClientInstance.connectUser(streamUser, tokenProvider);
         if (cancelled) return;
         setChatClient(chatClientInstance);
@@ -82,7 +85,7 @@ function useStreamClient({ callId, status, role }) {
       // each step runs even if an earlier one fails, e.g. when the call was already left
       if (videoCall) await runSafely(() => videoCall.leave());
       if (chatClientInstance) await runSafely(() => chatClientInstance.disconnectUser());
-      await runSafely(disconnectStreamClient);
+      if (videoClient) await runSafely(() => videoClient.disconnectUser());
     };
 
     pendingWork = pendingWork.then(initCall);

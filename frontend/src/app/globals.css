@@ -3,11 +3,8 @@
 @theme {
   --color-primary: #451a21;
   --color-secondary: #d4af37;
-  --color-accent: #8b5a3c;
   --color-neutral: #2a2a2a;
-  --color-info: #6C5CE7;
   --color-success: #00b894;
-  --color-warning: #fdcb6e;
   --color-error: #d63031;
   --color-cream: #fdfcfb;
 }
@@ -110,23 +107,7 @@
   100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
 }
 
-@keyframes scoreRing {
-  from { stroke-dashoffset: 339; }
-}
-
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shimmer {
-  0%   { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
-
-.animate-wave-bar     { animation: waveBar 0.6s ease-in-out infinite alternate; }
 .animate-mic-pulse    { animation: micPulse 1.4s ease-out infinite; }
-.animate-fade-slide   { animation: fadeSlideUp 0.4s ease-out forwards; }
 
 /* Override Stream Video SDK text colors which might inherit our dark body text */
 .str-video__participant-details,

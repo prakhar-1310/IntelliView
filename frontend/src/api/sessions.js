@@ -6,7 +6,7 @@ export const sessionApi = {
     return response.data;
   },
 
-  getActiveSessions: async () => {
+  getActiveSessionCount: async () => {
     const response = await axiosInstance.get("/sessions/active");
     return response.data;
   },
@@ -56,4 +56,4 @@ export const sessionApi = {
     const response = await axiosInstance.post(`/sessions/admin/${id}/cancel`);
     return response.data;
   },
-};
+};

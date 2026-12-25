@@ -57,34 +57,19 @@ function AdminSessionsPage() {
   }
 
   const sessions = data?.sessions || [];
-  const activeCount = data?.count || 0;
 
-  // Calculate statistics
-  const totalParticipants = sessions.reduce((acc, sess) => {
-    let count = 1; // Host
-    if (sess.participant) count += 1;
-    return acc + count;
-  }, 0);
+  // every room has a host, and maybe a participant
+  const connectedUsers = sessions.length + sessions.filter((s) => s.participant).length;
+  const countByDifficulty = (difficulty) => sessions.filter((s) => s.difficulty === difficulty).length;
 
-  const easyCount = sessions.filter((s) => s.difficulty?.toLowerCase() === "easy").length;
-  const mediumCount = sessions.filter((s) => s.difficulty?.toLowerCase() === "medium").length;
-  const hardCount = sessions.filter((s) => s.difficulty?.toLowerCase() === "hard").length;
-
-  // Filter sessions
-  const filteredSessions = sessions.filter((sess) => {
-    const matchesSearch =
-      sess.sessionCode?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.problem?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.host?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.host?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.participant?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.participant?.email?.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesDifficulty =
-      difficultyFilter === "all" || sess.difficulty?.toLowerCase() === difficultyFilter.toLowerCase();
-
-    return matchesSearch && matchesDifficulty;
-  });
+  const search = searchQuery.toLowerCase();
+  const filteredSessions = sessions.filter(
+    ({ sessionCode, problem, host, participant, difficulty }) =>
+      (difficultyFilter === "all" || difficulty === difficultyFilter) &&
+      [sessionCode, problem, host?.name, host?.email, participant?.name, participant?.email].some((text) =>
+        text?.toLowerCase().includes(search)
+      )
+  );
 
   const handleCopyCode = (code, id) => {
     navigator.clipboard.writeText(code);
@@ -120,7 +105,7 @@ function AdminSessionsPage() {
           <div className="ui-card p-5 flex items-center justify-between">
             <div>
               <p className="ui-label">Active Rooms</p>
-              <h3 className="ui-stat mt-1">{activeCount}</h3>
+              <h3 className="ui-stat mt-1">{sessions.length}</h3>
               <p className="text-xs text-success font-medium mt-1 flex items-center gap-1">
                 <RadioIcon className="size-3 animate-pulse" /> Live Now
               </p>
@@ -134,7 +119,7 @@ function AdminSessionsPage() {
           <div className="ui-card p-5 flex items-center justify-between">
             <div>
               <p className="ui-label">Connected Users</p>
-              <h3 className="ui-stat mt-1">{totalParticipants}</h3>
+              <h3 className="ui-stat mt-1">{connectedUsers}</h3>
               <p className="text-xs text-black/40 font-medium mt-1">Hosts & Participants</p>
             </div>
             <div className="size-12 rounded-full bg-primary/5 flex items-center justify-center text-primary">
@@ -148,12 +133,12 @@ function AdminSessionsPage() {
               <p className="ui-label">Difficulty Breakdown</p>
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <span className="ui-tag">
-                  Easy: {easyCount}
+                  Easy: {countByDifficulty("easy")}
                 </span>
                 <span className="ui-tag">
-                  Med: {mediumCount}
+                  Med: {countByDifficulty("medium")}
                 </span>
-                <span className="ui-tag">Hard: {hardCount}</span>
+                <span className="ui-tag">Hard: {countByDifficulty("hard")}</span>
               </div>
             </div>
             <div className="size-12 rounded-full bg-primary/5 flex items-center justify-center text-primary">
@@ -272,7 +257,7 @@ function AdminSessionsPage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-bold text-gray-900">{sess.host?.name || "Unknown Host"}</span>
-                          <span className="px-1.5 py-0.2 bg-[#451a21] text-white text-[8px] font-bold uppercase rounded">
+                          <span className="px-1.5 py-0.2 bg-primary text-white text-[8px] font-bold uppercase rounded">
                             Host
                           </span>
                         </div>
@@ -351,7 +336,7 @@ function AdminSessionsPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Room Code:</span>
-                <span className="font-mono font-bold text-[#451a21]">{selectedSessionToCancel.sessionCode}</span>
+                <span className="font-mono font-bold text-primary">{selectedSessionToCancel.sessionCode}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Host:</span>

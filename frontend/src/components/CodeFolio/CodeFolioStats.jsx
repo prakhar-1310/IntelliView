@@ -1,15 +1,13 @@
-function CodeFolioStats({ stats }) {
-  const statCards = [
-    { label: "Total Questions", value: stats.totalQuestions || 0 },
-    { label: "Total Active Days", value: stats.totalActivedays || 0 },
-  ];
-
+function CodeFolioStats({ totals }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-      {statCards.map((card) => (
-        <div key={card.label} className="ui-card p-6">
-          <p className="text-sm text-black/50 mb-2">{card.label}</p>
-          <p className="ui-stat">{card.value}</p>
+      {[
+        ["Total Questions", totals.questions],
+        ["Total Active Days", totals.activeDays],
+      ].map(([label, value]) => (
+        <div key={label} className="ui-card p-6">
+          <p className="text-sm text-black/50 mb-2">{label}</p>
+          <p className="ui-stat">{value}</p>
         </div>
       ))}
     </div>

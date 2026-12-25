@@ -1,5 +1,6 @@
 import { Code2Icon, LoaderIcon, PlusIcon, SparklesIcon } from "lucide-react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useProblems } from "../hooks/useProblems";
 import { problemApi } from "../api/problems";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -17,11 +18,7 @@ function CreateSessionModal({
   const [customDifficulty, setCustomDifficulty] = useState("Easy");
   const [generatedProblem, setGeneratedProblem] = useState(null);
 
-  // Fetch problems from database
-  const { data: dbProblems, refetch: refetchProblems } = useQuery({
-    queryKey: ["problems"],
-    queryFn: problemApi.getProblems,
-  });
+  const { problems, refetch: refetchProblems } = useProblems();
 
   const generateMutation = useMutation({
     mutationFn: () => problemApi.generateCustomProblem(customTopic, customDifficulty),
@@ -49,7 +46,6 @@ function CreateSessionModal({
       toast.error(error.response?.data?.message || "This problem could not be saved. Generate another one."),
   });
 
-  const problems = dbProblems?.problems || [];
 
   if (!isOpen) return null;
 

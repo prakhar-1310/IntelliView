@@ -5,7 +5,7 @@ import {
   createSession,
   endSession,
   leaveSession,
-  getActiveSessions,
+  getActiveSessionCount,
   getMyActiveSessions,
   getMyRecentSessions,
   getSessionById,
@@ -19,7 +19,7 @@ import {
 const router = express.Router();
 
 router.post("/", protectRoute, createSession);
-router.get("/active", protectRoute, getActiveSessions);
+router.get("/active", protectRoute, getActiveSessionCount);
 router.get("/admin/active", protectRoute, requireAdmin, getAdminActiveSessions);
 router.post("/admin/:id/cancel", protectRoute, requireAdmin, cancelSessionAdmin);
 router.post("/admin/:id/observe", protectRoute, requireAdmin, observeSessionAdmin);
@@ -32,4 +32,4 @@ router.post("/:id/join", protectRoute, joinSession);
 router.post("/:id/leave", protectRoute, leaveSession);
 router.post("/:id/end", protectRoute, endSession);
 
-export default router;
+export default router;

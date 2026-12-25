@@ -1,70 +1,69 @@
 import { SiLeetcode, SiCodeforces } from "react-icons/si";
 
-function CodeFolioContests({ leetcodeContests, codeforcesContests, badges, hasLeetCode, hasCodeForces }) {
-  // Only sum contests from platforms that were successfully fetched
-  const totalContests = (hasLeetCode ? leetcodeContests : 0) + (hasCodeForces ? codeforcesContests : 0);
-  
-  // Filter and prepare badges for display
-  const allBadges = Array.isArray(badges) ? badges : [];
-  const displayBadges = allBadges.slice(0, 4);
-  
+const MAX_BADGES = 4;
+
+function PlatformRow({ icon, name, contests, borderColor }) {
+  return (
+    <div className={`flex items-center justify-between py-2 border-l-4 pl-4 ${borderColor}`}>
+      <span className="text-sm font-medium text-neutral flex items-center gap-2">
+        {icon}
+        {name}
+      </span>
+      <span className="text-xl font-bold text-neutral">{contests}</span>
+    </div>
+  );
+}
+
+function CodeFolioContests({ total, leetcode, codeforces }) {
+  const badges = leetcode?.badges || [];
+
   return (
     <div className="ui-card p-6 space-y-6">
       {/* Total Contests */}
       <div>
         <p className="text-sm text-black/50 mb-2">Total Contests</p>
-        <p className="ui-stat mb-6">{totalContests}</p>
-        
-        {/* Platform breakdown */}
+        <p className="ui-stat mb-6">{total}</p>
+
         <div className="space-y-3">
-          {hasLeetCode && (
-            <div className="flex items-center justify-between py-2 border-l-4 border-orange-500 pl-4">
-              <span className="text-sm font-medium text-neutral flex items-center gap-2">
-                <SiLeetcode className="text-orange-500 text-lg" />
-                LeetCode
-              </span>
-              <span className="text-xl font-bold text-neutral">{leetcodeContests}</span>
-            </div>
+          {leetcode && (
+            <PlatformRow
+              icon={<SiLeetcode className="text-orange-500 text-lg" />}
+              name="LeetCode"
+              contests={leetcode.contests}
+              borderColor="border-orange-500"
+            />
           )}
-          {hasCodeForces && (
-            <div className="flex items-center justify-between py-2 border-l-4 border-blue-500 pl-4">
-              <span className="text-sm font-medium text-neutral flex items-center gap-2">
-                <SiCodeforces className="text-blue-500 text-lg" />
-                CodeForces
-              </span>
-              <span className="text-xl font-bold text-neutral">{codeforcesContests}</span>
-            </div>
+          {codeforces && (
+            <PlatformRow
+              icon={<SiCodeforces className="text-blue-500 text-lg" />}
+              name="CodeForces"
+              contests={codeforces.contests}
+              borderColor="border-blue-500"
+            />
           )}
         </div>
       </div>
-      
+
       {/* Awards Section */}
       <div className="mt-6">
         <h3 className="ui-card-title mb-1">Awards</h3>
-        <p className="text-sm text-neutral/60 mb-4">{allBadges.length > 0 ? allBadges.length : '0'}</p>
+        <p className="text-sm text-neutral/60 mb-4">{badges.length}</p>
         <div className="flex gap-3 flex-wrap">
-          {displayBadges.length > 0 ? (
-            displayBadges.map((badge, index) => (
+          {badges.length > 0 ? (
+            badges.slice(0, MAX_BADGES).map((badge) => (
               <div 
-                key={badge.id || index} 
+                key={badge.id} 
                 className="relative group"
                 title={badge.displayName || badge.name}
               >
-                {badge.icon ? (
-                  <img 
-                    src={badge.icon} 
-                    alt={badge.displayName || badge.name}
-                    className="w-16 h-16 rounded-lg hover:scale-110 transition-transform object-cover"
-                    onError={(e) => {
-                      console.error('Failed to load badge:', badge);
-                      e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23ddd"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="24"%3E🏆%3C/text%3E%3C/svg%3E';
-                    }}
-                  />
-                ) : (
-                  <div className="w-16 h-16 bg-gradient-to-br from-yellow-600 to-yellow-500 rounded-lg flex items-center justify-center text-white text-2xl shadow-lg">
-                    🏆
-                  </div>
-                )}
+                <img 
+                  src={badge.icon} 
+                  alt={badge.displayName || badge.name}
+                  className="w-16 h-16 rounded-lg hover:scale-110 transition-transform object-cover"
+                  onError={(e) => {
+                    e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23ddd"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="24"%3E🏆%3C/text%3E%3C/svg%3E';
+                  }}
+                />
                 {badge.hoverText && (
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-neutral text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
                     {badge.hoverText}

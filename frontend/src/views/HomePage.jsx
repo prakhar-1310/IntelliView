@@ -2,17 +2,6 @@
 
 import Link from "next/link";
 import {
-  ArrowRightIcon,
-  CheckIcon,
-  Code2Icon,
-  SparklesIcon,
-  UsersIcon,
-  VideoIcon,
-  ZapIcon,
-  Bot,
-  MessageSquareCode,
-  ChartNoAxesCombined,
-  Menu,
   ArrowDown,
   ArrowUpRight,
   Github,
@@ -53,17 +42,17 @@ function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fdfcfb]">
+    <div className="min-h-screen bg-cream">
       {/* NAVBAR */}
-      <nav className="fixed top-0 w-full z-50 bg-[#fdfcfb]/80 backdrop-blur-md px-4 sm:px-6 lg:px-10 h-18 flex items-center border-b border-black/5">
+      <nav className="fixed top-0 w-full z-50 bg-cream/80 backdrop-blur-md px-4 sm:px-6 lg:px-10 h-18 flex items-center border-b border-black/5">
         <div className="w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-4 group">
-            <div className="size-10 bg-[#451a21] rounded-full flex items-center justify-center border border-white/20 overflow-hidden">
+            <div className="size-10 bg-primary rounded-full flex items-center justify-center border border-white/20 overflow-hidden">
               <img src="/logo.png" alt="IntelliView Logo" className="size-6 object-contain" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-black text-[#451a21] font-serif tracking-tighter uppercase leading-none">INTELLIVIEW</span>
-              <div className="w-full h-[1px] bg-[#451a21] mt-1 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+              <span className="text-xl font-black text-primary font-serif tracking-tighter uppercase leading-none">INTELLIVIEW</span>
+              <div className="w-full h-[1px] bg-primary mt-1 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
             </div>
           </Link>
 
@@ -77,7 +66,7 @@ function HomePage() {
 
       {/* HERO SECTION */}
       <section className="relative min-h-screen flex flex-col lg:flex-row overflow-hidden">
-        <div className="w-full lg:w-[60%] bg-[#451a21] p-8 lg:p-20 flex flex-col justify-between relative text-[#fdfcfb] pt-32 lg:pt-40">
+        <div className="w-full lg:w-[60%] bg-primary p-8 lg:p-20 flex flex-col justify-between relative text-cream pt-32 lg:pt-40">
           <div className="space-y-12">
             <div className="flex items-start justify-between">
               <div className="space-y-1">
@@ -185,25 +174,25 @@ function HomePage() {
       {/* QUOTE SECTION */}
       <div className="w-full flex flex-col items-center justify-center my-12">
         <div className="w-full flex items-center justify-center">
-          <div className="flex-grow h-px bg-[#d4af37]/40 mx-4" />
-          <span className="text-xl md:text-2xl font-serif italic text-[#d4af37] text-center px-2" style={{fontStyle: 'italic', fontWeight: 400}}>
+          <div className="flex-grow h-px bg-secondary/40 mx-4" />
+          <span className="text-xl md:text-2xl font-serif italic text-secondary text-center px-2" style={{fontStyle: 'italic', fontWeight: 400}}>
             Interviews aren&apos;t about knowing everything.<br />They&apos;re about <span className="font-semibold">showing how you think.</span>
           </span>
-          <div className="flex-grow h-px bg-[#d4af37]/40 mx-4" />
+          <div className="flex-grow h-px bg-secondary/40 mx-4" />
         </div>
       </div>
 
       {/* MISSION SECTION */}
-      <section className="py-24 px-6 border-b border-black/5 bg-[#fdfcfb]">
+      <section className="py-24 px-6 border-b border-black/5 bg-cream">
         <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-24">
           <div className="space-y-6">
-            <h4 className="text-[10px] font-bold tracking-[0.4em] uppercase text-[#451a21] border-b border-[#451a21]/20 inline-block pb-2">Our Mission</h4>
+            <h4 className="text-[10px] font-bold tracking-[0.4em] uppercase text-primary border-b border-primary/20 inline-block pb-2">Our Mission</h4>
             <p className="text-2xl font-serif text-black/70 leading-relaxed font-light">
               To provide elite, tailored interview preparation solutions with surgical technical precision and unwavering professional integrity.
             </p>
           </div>
           <div className="space-y-6">
-            <h4 className="text-[10px] font-bold tracking-[0.4em] uppercase text-[#451a21] border-b border-[#451a21]/20 inline-block pb-2">Our Promise</h4>
+            <h4 className="text-[10px] font-bold tracking-[0.4em] uppercase text-primary border-b border-primary/20 inline-block pb-2">Our Promise</h4>
             <p className="text-2xl font-serif text-black/70 leading-relaxed font-light">
               To protect your professional standards and champion your technical evolution at every turn of your engineering journey.
             </p>
@@ -231,11 +220,11 @@ function HomePage() {
       </section>
 
       {/* FEATURES SECTION */}
-      <section className="py-32 px-6 bg-[#fdfcfb]">
+      <section className="py-32 px-6 bg-cream">
         <div className="max-w-[1400px] mx-auto grid lg:grid-cols-12 gap-16 border-t border-black/10 pt-16">
           <div className="lg:col-span-5 space-y-8">
             <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/40">The Platform</div>
-            <h2 className="text-6xl font-serif text-[#451a21] leading-[0.9] tracking-tight">
+            <h2 className="text-6xl font-serif text-primary leading-[0.9] tracking-tight">
               Everything You <br /> Need to Ace <br /> the Assessment.
             </h2>
           </div>
@@ -250,7 +239,7 @@ function HomePage() {
           {tracks.map((track) => (
             <SignInButton key={track.id} mode="modal">
               <div
-                className={`group relative border-t border-black/10 py-16 px-6 transition-all duration-700 cursor-pointer block ${track.active ? 'bg-[#d4af37] text-white border-transparent shadow-2xl' : 'hover:bg-[#451a21] hover:text-white hover:border-transparent'}`}
+                className={`group relative border-t border-black/10 py-16 px-6 transition-all duration-700 cursor-pointer block ${track.active ? 'bg-secondary text-white border-transparent shadow-2xl' : 'hover:bg-primary hover:text-white hover:border-transparent'}`}
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-12">
                   <div className="space-y-4">
@@ -262,7 +251,7 @@ function HomePage() {
                     </p>
                   </div>
                   
-                  <div className={`size-20 rounded-full border flex items-center justify-center transition-all duration-500 ${track.active ? 'bg-white border-transparent text-[#d4af37] rotate-45' : 'border-black/20 group-hover:border-white/40 text-black group-hover:text-white group-hover:rotate-45'}`}>
+                  <div className={`size-20 rounded-full border flex items-center justify-center transition-all duration-500 ${track.active ? 'bg-white border-transparent text-secondary rotate-45' : 'border-black/20 group-hover:border-white/40 text-black group-hover:text-white group-hover:rotate-45'}`}>
                     <ArrowUpRight className="size-10" strokeWidth={1} />
                   </div>
                 </div>
@@ -276,12 +265,12 @@ function HomePage() {
       {/* STATS SECTION */}
       <section className="py-40 px-6 bg-white overflow-hidden">
         <div className="max-w-5xl mx-auto text-center mb-32 space-y-8">
-          <h2 className="text-7xl md:text-[10rem] font-serif text-[#451a21] leading-[0.8] tracking-tighter">
+          <h2 className="text-7xl md:text-[10rem] font-serif text-primary leading-[0.8] tracking-tighter">
             Insight, <br />
             Precision, <br />
             <span className="italic">Success.</span>
           </h2>
-          <div className="w-16 h-[1px] bg-[#d4af37] mx-auto mt-8"></div>
+          <div className="w-16 h-[1px] bg-secondary mx-auto mt-8"></div>
         </div>
 
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
@@ -299,7 +288,7 @@ function HomePage() {
                 />
               </div>
               <div className="space-y-4">
-                <h4 className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#451a21] border-b border-black/5 pb-4 transition-colors group-hover:text-[#d4af37] group-hover:border-[#d4af37]/30">{item.title}</h4>
+                <h4 className="text-[10px] font-bold tracking-[0.3em] uppercase text-primary border-b border-black/5 pb-4 transition-colors group-hover:text-secondary group-hover:border-secondary/30">{item.title}</h4>
                 <p className="text-sm text-black/50 font-light leading-relaxed group-hover:text-black/80 transition-colors">
                   {item.desc}
                 </p>
@@ -310,7 +299,7 @@ function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="py-40 bg-[#451a21] relative overflow-hidden">
+      <section className="py-40 bg-primary relative overflow-hidden">
         <div className="absolute -top-24 -right-24 size-96 border border-white/5 rounded-full"></div>
         <div className="absolute -bottom-24 -left-24 size-96 border border-white/5 rounded-full"></div>
 
@@ -325,7 +314,7 @@ function HomePage() {
           
           <div className="flex flex-col sm:flex-row justify-center items-center gap-12">
             <SignInButton mode="modal">
-              <button className="px-16 py-6 bg-[#d4af37] text-white font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-white hover:text-[#451a21] transition-all duration-500 shadow-2xl">
+              <button className="px-16 py-6 bg-secondary text-white font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-white hover:text-primary transition-all duration-500 shadow-2xl">
                 Start Preparation
               </button>
             </SignInButton>
@@ -340,7 +329,7 @@ function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="py-24 px-6 bg-[#451a21] text-[#fdfcfb]">
+      <footer className="py-24 px-6 bg-primary text-cream">
         <div className="max-w-7xl mx-auto">
           {/* TOP SECTION */}
           <div className="flex flex-col md:flex-row items-start justify-between gap-12 mb-16">
@@ -370,7 +359,7 @@ function HomePage() {
                 href="https://www.linkedin.com/in/prakhar-shahi1310/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-[#d4af37] hover:border-[#d4af37] transition-all group"
+                className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-secondary hover:border-secondary transition-all group"
               >
                 <Linkedin className="size-5 opacity-60 group-hover:opacity-100 transition-opacity" />
               </a>
@@ -378,7 +367,7 @@ function HomePage() {
                 href="https://github.com/prakhar-1310"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-[#d4af37] hover:border-[#d4af37] transition-all group"
+                className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-secondary hover:border-secondary transition-all group"
               >
                 <Github className="size-5 opacity-60 group-hover:opacity-100 transition-opacity" />
               </a>
@@ -386,7 +375,7 @@ function HomePage() {
                 href="mailto:prakharshahi9935@gmail.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-[#d4af37] hover:border-[#d4af37] transition-all group"
+                className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-secondary hover:border-secondary transition-all group"
               >
                 <Twitter className="size-5 opacity-60 group-hover:opacity-100 transition-opacity" />
               </a>
@@ -400,7 +389,7 @@ function HomePage() {
           <div className="flex flex-col md:flex-row justify-between items-start gap-12 mb-16">
             <div className="space-y-6 max-w-sm">
               <div className="flex items-center gap-3">
-                <div className="size-10 bg-white/10 rounded-full flex items-center justify-center overflow-hidden border border-[#d4af37]/30">
+                <div className="size-10 bg-white/10 rounded-full flex items-center justify-center overflow-hidden border border-secondary/30">
                   <img src="/logo.png" alt="IntelliView Logo" className="size-6 object-contain" />
                 </div>
                 <span className="text-2xl font-serif tracking-tighter uppercase">INTELLIVIEW</span>
@@ -414,25 +403,25 @@ function HomePage() {
               <div className="space-y-4">
                 <h5 className="text-[10px] font-bold tracking-widest uppercase opacity-40">Resources</h5>
                 <ul className="text-sm font-light space-y-2">
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Assessments</li>
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Documentation</li>
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">API Status</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Assessments</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Documentation</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">API Status</li>
                 </ul>
               </div>
               <div className="space-y-4">
                 <h5 className="text-[10px] font-bold tracking-widest uppercase opacity-40">Company</h5>
                 <ul className="text-sm font-light space-y-2">
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Our Vision</li>
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Careers</li>
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Journal</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Our Vision</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Careers</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Journal</li>
                 </ul>
               </div>
               <div className="space-y-4">
                 <h5 className="text-[10px] font-bold tracking-widest uppercase opacity-40">Legal</h5>
                 <ul className="text-sm font-light space-y-2">
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Privacy Policy</li>
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Terms of Service</li>
-                  <li className="hover:text-[#d4af37] transition-colors cursor-pointer text-white/80">Cookie Policy</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Privacy Policy</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Terms of Service</li>
+                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Cookie Policy</li>
                 </ul>
               </div>
             </div>
@@ -442,7 +431,7 @@ function HomePage() {
           <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] tracking-wider uppercase opacity-40">
             <span>&copy; {new Date().getFullYear()} IntelliView. All rights reserved.</span>
             <span className="font-light">
-              Made with <span className="text-[#d4af37]">❤️</span> by Prakhar Shahi
+              Made with <span className="text-secondary">❤️</span> by Prakhar Shahi
             </span>
           </div>
         </div>

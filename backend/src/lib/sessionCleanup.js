@@ -5,7 +5,7 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const CHECK_EVERY_MS = 60 * 60 * 1000;
 
 /** Closes rooms nobody ended, e.g. because the host just closed the browser. */
-export async function closeExpiredSessions() {
+async function closeExpiredSessions() {
   const expired = await Session.find({
     status: "active",
     createdAt: { $lt: new Date(Date.now() - MAX_AGE_MS) },
