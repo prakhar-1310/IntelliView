@@ -15,6 +15,10 @@ const COMPILERS = {
 
 export class RunnerUnavailableError extends Error {}
 
+// fetch only says "fetch failed"; the real reason (DNS, TLS, refused) is in error.cause
+const describeError = (error) =>
+  [error.message, error.cause?.code || error.cause?.message].filter(Boolean).join(" - ");
+
 export const isSupportedLanguage = (language) => Object.hasOwn(COMPILERS, language);
 
 // Wandbox saves the program as prog.java, where a public class does not compile, so drop
@@ -42,7 +46,7 @@ async function findCompiler(language) {
       const list = await response.json();
       compilerCache = { list, expires: Date.now() + COMPILER_CACHE_MS };
     } catch (error) {
-      throw new RunnerUnavailableError(`Wandbox compiler list failed: ${error.message}`);
+      throw new RunnerUnavailableError(`Wandbox compiler list failed: ${describeError(error)}`);
     }
   }
 
@@ -89,7 +93,7 @@ export async function runCode(language, code) {
         error: `No result after ${RUN_TIMEOUT_MS / 1000} seconds. Your code may have an infinite loop, or the code runner is busy.`,
       };
     }
-    throw new RunnerUnavailableError(`Wandbox failed: ${error.message}`);
+    throw new RunnerUnavailableError(`Wandbox failed: ${describeError(error)}`);
   }
 
   const output = result.program_output || "";
