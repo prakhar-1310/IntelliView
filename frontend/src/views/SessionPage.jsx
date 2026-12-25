@@ -1,17 +1,18 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useEndSession, useJoinSession, useSessionById, useLeaveSession } from "../hooks/useSessions";
-import { PROBLEMS } from "../data/problems";
 import { executeCode } from "../lib/executor";
 import Navbar from "../components/Navbar";
+import PageLayout from "../components/PageLayout";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { getDifficultyBadgeClass, normalizeOutput } from "../lib/utils";
-import { isAdmin } from "../lib/admin";
+import { createCodeReceiver, createCodeSender, readCodeHistory, sendOutput } from "../lib/codeSync";
 import { sessionApi } from "../api/sessions";
 import { Loader2Icon, LogOutIcon, PhoneOffIcon, ShareIcon, CheckIcon } from "lucide-react";
+import toast from "react-hot-toast";
 import CodeEditorPanel from "../components/CodeEditorPanel";
 import OutputPanel from "../components/OutputPanel";
 import { useQuery } from "@tanstack/react-query";
@@ -32,31 +33,35 @@ function SessionPage() {
   const [isObserver, setIsObserver] = useState(false);
   const joinRequestedRef = useRef(false); // one join/observe request per visit
   const hasCodeRef = useRef(false); // true once the editor holds starter or synced code
+  const draftsRef = useRef({}); // code per language, so switching language loses nothing
   const [output, setOutput] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
   const [isAccepted, setIsAccepted] = useState(false);
-  const [allProblems, setAllProblems] = useState([]);
-  const [problemData, setProblemData] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const { data: sessionData, isLoading: loadingSession, refetch } = useSessionById(id);
-
-  // Fetch problems from database
-  const { data: dbProblems } = useQuery({
-    queryKey: ["problems"],
-    queryFn: problemApi.getProblems,
-  });
+  const { data: sessionData, isLoading: loadingSession, error: sessionError, refetch } = useSessionById(id);
 
   const joinSessionMutation = useJoinSession();
   const endSessionMutation = useEndSession();
   const leaveSessionMutation = useLeaveSession();
 
   const session = sessionData?.session;
+
+  // Sessions created before problems were linked by ID only have the title to go by
+  const needsProblemList = Boolean(session) && !session.problemId;
+  const { data: dbProblems } = useQuery({
+    queryKey: ["problems"],
+    queryFn: problemApi.getProblems,
+    enabled: needsProblemList,
+  });
+  const problemData =
+    session?.problemId || dbProblems?.problems?.find((p) => p.title === session?.problem) || null;
+
   const isHost = session?.host?.clerkId === user?.id;
   const isParticipant = session?.participant?.clerkId === user?.id;
 
-  const wantsToObserve =
-    searchParams.get("observe") === "1" && isAdmin(user) && !isHost && !isParticipant;
+  // The backend refuses this for anyone who is not an admin
+  const wantsToObserve = searchParams.get("observe") === "1" && !isHost && !isParticipant;
 
   const role = isHost ? "host" : isParticipant ? "participant" : isObserver ? "observer" : null;
 
@@ -69,41 +74,26 @@ function SessionPage() {
   // Until the shared code has loaded, typing would overwrite the other person's work
   const isReadOnly = role === null || role === "observer" || isInitializingCall;
 
-  // Combine static and database problems and find current problem
-  useEffect(() => {
-    const staticProblems = Object.values(PROBLEMS);
-    const dynamicProblems = dbProblems?.problems || [];
-    const combined = [...staticProblems, ...dynamicProblems];
-    setAllProblems(combined);
-    
-    // Find problem data based on session problem title
-    if (session?.problem) {
-      const foundProblem = combined.find((p) => p.title === session.problem);
-      setProblemData(foundProblem || null);
-    }
-  }, [dbProblems, session?.problem]);
-
-  // find the problem data based on session problem title
-  // const problemData = session?.problem
-  //   ? Object.values(PROBLEMS).find((p) => p.title === session.problem)
-  //   : null;
-
   const [selectedLanguage, setSelectedLanguage] = useState("python");
   const [code, setCode] = useState("");
 
+  const userName = user?.firstName || "User";
+
+  const shareCode = useMemo(
+    () => (channel ? createCodeSender(channel, userName) : null),
+    [channel, userName]
+  );
+
   // Sync code changes via Stream chat
   const syncCodeChange = async (newCode, language) => {
-    if (!channel || !user?.id) return;
-    
+    if (!shareCode) return;
+
     try {
-      await channel.sendMessage({
-        text: `Code updated by ${user.firstName || 'User'}`,
-        code_content: newCode,
-        code_language: language,
-        sync_type: 'code_change'
-      });
+      await shareCode({ code: newCode, language });
     } catch (error) {
-      console.error('Failed to sync code:', error);
+      console.error("Failed to sync code:", error);
+      // one toast at a time, however many keystrokes fail
+      toast.error("Your latest code was not shared. Check your connection.", { id: "code-sync" });
     }
   };
 
@@ -111,49 +101,44 @@ function SessionPage() {
   useEffect(() => {
     if (!channel) return;
 
-    const latest = channel.state.messages.findLast((m) => m.sync_type === "code_change");
-    if (latest?.code_content === undefined) return;
+    const { drafts, language } = readCodeHistory(channel.state.messages);
+    if (!language) return;
 
     hasCodeRef.current = true;
-    setCode(latest.code_content);
-    if (latest.code_language) setSelectedLanguage(latest.code_language);
+    draftsRef.current = { ...draftsRef.current, ...drafts };
+    setCode(drafts[language]);
+    setSelectedLanguage(language);
   }, [channel]);
 
   // Listen for code changes from other users
   useEffect(() => {
     if (!channel || !user?.id) return;
+    const receiveCode = createCodeReceiver();
 
-    const handleNewMessage = (event) => {
-      const message = event.message;
-      if (message.user.id !== user.id) {
-        if (message.sync_type === 'code_change') {
-          // Clear timeout to prevent sync conflicts
-          clearTimeout(window.codeChangeTimeout);
-          
-          if (message.code_content !== undefined) {
-            hasCodeRef.current = true;
-            setCode(message.code_content);
-          }
-          if (message.code_language) {
-            setSelectedLanguage(message.code_language);
-          }
-        } else if (message.sync_type === 'output_change') {
-          if (message.output_result) {
-            try {
-              const outputData = JSON.parse(message.output_result);
-              setOutput(outputData);
-              setIsAccepted(Boolean(message.accepted_status));
-            } catch (error) {
-              console.error('Failed to parse output:', error);
-            }
-          }
+    const handleNewMessage = ({ message }) => {
+      if (message.user.id === user.id) return;
+
+      const change = receiveCode(message);
+      if (change) {
+        // Clear timeout to prevent sync conflicts
+        clearTimeout(window.codeChangeTimeout);
+        hasCodeRef.current = true;
+        draftsRef.current[change.language] = change.code;
+        setCode(change.code);
+        setSelectedLanguage(change.language);
+      } else if (message.sync_type === "output_change" && message.output_result) {
+        try {
+          setOutput(JSON.parse(message.output_result));
+          setIsAccepted(Boolean(message.accepted_status));
+        } catch (error) {
+          console.error("Failed to parse output:", error);
         }
       }
     };
 
-    channel.on('message.new', handleNewMessage);
+    channel.on("message.new", handleNewMessage);
     return () => {
-      channel.off('message.new', handleNewMessage);
+      channel.off("message.new", handleNewMessage);
     };
   }, [channel, user?.id]);
 
@@ -174,7 +159,8 @@ function SessionPage() {
       joinSessionMutation.mutateAsync(id).then(() => refetch(), onError);
     }
 
-    // remove the joinSessionMutation, refetch from dependencies to avoid infinite loop
+    // joinSessionMutation and refetch are left out: they change on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, user, loadingSession, isHost, isParticipant, wantsToObserve, id]);
 
   // redirect the "participant" when session ends
@@ -196,12 +182,13 @@ function SessionPage() {
     clearTimeout(window.codeChangeTimeout); // drop a pending sync of the old language
     hasCodeRef.current = true;
     setSelectedLanguage(newLang);
-    // use problem-specific starter code
-    const starterCode = problemData?.starterCode?.[newLang] || "";
-    setCode(starterCode);
+    // continue the draft in that language, or begin with the starter code
+    draftsRef.current[selectedLanguage] = code;
+    const newCode = draftsRef.current[newLang] ?? problemData?.starterCode?.[newLang] ?? "";
+    setCode(newCode);
     setOutput(null);
     // Sync language change
-    syncCodeChange(starterCode, newLang);
+    syncCodeChange(newCode, newLang);
   };
 
   const handleCodeChange = (value) => {
@@ -240,17 +227,12 @@ function SessionPage() {
 
   // Sync output results
   const syncOutput = async (outputResult, accepted) => {
-    if (!channel || !user?.id) return;
-    
+    if (!channel) return;
+
     try {
-      await channel.sendMessage({
-        text: `Code executed by ${user.firstName || 'User'}`,
-        output_result: JSON.stringify(outputResult),
-        accepted_status: accepted,
-        sync_type: 'output_change'
-      });
+      await sendOutput(channel, { output: outputResult, accepted, userName });
     } catch (error) {
-      console.error('Failed to sync output:', error);
+      console.error("Failed to sync output:", error);
     }
   };
 
@@ -275,6 +257,34 @@ function SessionPage() {
       setTimeout(() => setCopiedCode(false), 2000);
     }
   };
+
+  if (sessionError && !session) {
+    const isMissing = sessionError.response?.status === 404;
+    return (
+      <PageLayout>
+        <div className="ui-card max-w-lg mx-auto mt-12 p-10 text-center">
+          <h1 className="text-2xl font-light text-primary mb-3">
+            {isMissing ? "Session not found" : "Could not open the session"}
+          </h1>
+          <p className="text-black/60 font-light mb-8">
+            {isMissing
+              ? "The link may be wrong. Ask the host for the 8-character session code."
+              : "Please check your connection and try again."}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {!isMissing && (
+              <button onClick={() => refetch()} className="ui-btn ui-btn-gold">
+                Try again
+              </button>
+            )}
+            <button onClick={() => router.push("/dashboard")} className="ui-btn ui-btn-primary">
+              Back to dashboard
+            </button>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
 
   return (
     <div className="h-screen bg-cream flex flex-col">
@@ -407,13 +417,13 @@ function SessionPage() {
                                   <span className="text-primary font-bold min-w-[70px]">
                                     Input:
                                   </span>
-                                  <span>{example.input}</span>
+                                  <span className="whitespace-pre-wrap">{example.input}</span>
                                 </div>
                                 <div className="flex gap-2">
                                   <span className="text-secondary font-bold min-w-[70px]">
                                     Output:
                                   </span>
-                                  <span>{example.output}</span>
+                                  <span className="whitespace-pre-wrap">{example.output}</span>
                                 </div>
                                 {example.explanation && (
                                   <div className="pt-2 border-t border-gray-300 mt-2">

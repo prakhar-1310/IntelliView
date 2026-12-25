@@ -10,14 +10,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useUser } from "@clerk/nextjs";
-import { isAdmin } from "../lib/admin";
-import { getDifficultyBadgeClass } from "../lib/utils";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import JoinByCodeModal from "./JoinByCodeModal";
 import { useJoinSessionByCode } from "../hooks/useSessions";
 
-function ActiveSessions({ count, isLoading, isUserInSession }) {
-  const { user } = useUser();
+function ActiveSessions({ count, isLoading }) {
+  const { isAdmin } = useIsAdmin();
   const [showCodeModal, setShowCodeModal] = useState(false);
   const joinByCodeMutation = useJoinSessionByCode();
   const [joinError, setJoinError] = useState("");
@@ -91,7 +89,7 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
                   Join Session by Code
                 </button>
 
-                {isAdmin(user) && (
+                {isAdmin && (
                   <Link
                     href="/admin/sessions"
                     className="ui-btn ui-btn-gold w-full"

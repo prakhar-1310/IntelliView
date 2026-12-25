@@ -45,7 +45,9 @@ export const useSessionById = (id) => {
     queryKey: ["session", id],
     queryFn: () => sessionApi.getSessionById(id),
     enabled: !!id,
-    refetchInterval: 5000, // refetch every 5 seconds to detect session status changes
+    // check every 5 seconds whether the session changed, unless it could not be opened at all
+    refetchInterval: (query) => (query.state.data || query.state.status !== "error" ? 5000 : false),
+    retry: (failureCount, error) => error.response?.status !== 404 && failureCount < 3,
   });
 
   return result;

@@ -8,6 +8,7 @@ import { clerkMiddleware } from '@clerk/express'
 import {serve} from "inngest/express"
 
 import { connectDB } from "./lib/db.js";
+import { startSessionCleanup } from "./lib/sessionCleanup.js";
 import {inngest,functions} from "./lib/inngest.js"
 import {ENV} from "./lib/env.js";
 import chatRoutes from "./routes/chatRoutes.js"
@@ -17,6 +18,7 @@ import youtubeRoutes from "./routes/youtubeRoutes.js";
 import grokRoutes from "../routes/grok.js";
 import codefolioRoutes from "./routes/codefolioRoutes.js";
 import interviewRoutes from "./routes/interviewRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 import executeRoutes from "../routes/executeRoutes.js";
 
 const app = express();
@@ -54,6 +56,7 @@ app.use("/api/inngest", serve({client:inngest, functions}))
 app.use(clerkMiddleware()); // this will adds auth field to request object: req.auth()
 app.use("/api/chat", chatRoutes); // For any request starting with /api/chat, hand it over to chatRoutes.
 app.use("/api/sessions", sessionRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/problems", problemRoutes);
 app.use("/api/youtube", youtubeRoutes);
 app.use("/api/grok", grokRoutes);
@@ -89,12 +92,14 @@ const startServer = async () =>{
     try{
         await connectDB();
         if(ENV.NODE_ENV === "production") await serveFrontend();
+        startSessionCleanup();
         app.listen(ENV.PORT, ()=>{
             console.log(`Server is running on port ${ENV.PORT}`);
         });
     }
     catch(error){
-        console.log("error starting the server", error);
+        console.error("error starting the server", error);
+        process.exit(1); // let the host notice and restart, instead of hanging without a port
     }
 }
 

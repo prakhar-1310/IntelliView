@@ -1,8 +1,8 @@
 import { Code2Icon, LoaderIcon, PlusIcon, SparklesIcon } from "lucide-react";
-import { PROBLEMS } from "../data/problems";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { problemApi } from "../api/problems";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 function CreateSessionModal({
   isOpen,
@@ -12,7 +12,6 @@ function CreateSessionModal({
   onCreateRoom,
   isCreating,
 }) {
-  const [allProblems, setAllProblems] = useState([]);
   const [mode, setMode] = useState("select"); // "select" or "generate"
   const [customTopic, setCustomTopic] = useState("");
   const [customDifficulty, setCustomDifficulty] = useState("Easy");
@@ -28,28 +27,29 @@ function CreateSessionModal({
     mutationFn: () => problemApi.generateCustomProblem(customTopic, customDifficulty),
     onSuccess: (data) => {
       setGeneratedProblem(data.problem);
-    }
+    },
+    onError: (error) =>
+      toast.error(
+        error.response?.status === 429
+          ? error.response.data.error
+          : "The AI could not create a problem. Please try again."
+      ),
   });
 
   const saveProblemMutation = useMutation({
-    mutationFn: (problem) => problemApi.createProblem(problem),
+    mutationFn: (problem) => problemApi.createProblem({ ...problem, isPublic: false }),
     onSuccess: (data) => {
       refetchProblems();
       setRoomConfig({
-        difficulty: data.problem.difficulty,
+        problemId: data.problem._id,
         problem: data.problem.title,
       });
-    }
+    },
+    onError: (error) =>
+      toast.error(error.response?.data?.message || "This problem could not be saved. Generate another one."),
   });
 
-  // Combine static and database problems
-  useEffect(() => {
-    const staticProblems = Object.values(PROBLEMS);
-    const dynamicProblems = dbProblems?.problems || [];
-    setAllProblems([...staticProblems, ...dynamicProblems]);
-  }, [dbProblems]);
-
-  const problems = allProblems;
+  const problems = dbProblems?.problems || [];
 
   if (!isOpen) return null;
 
@@ -105,13 +105,10 @@ function CreateSessionModal({
 
               <select
                 className="ui-input"
-                value={roomConfig.problem}
+                value={roomConfig.problemId}
                 onChange={(e) => {
-                  const selectedProblem = problems.find((p) => p.title === e.target.value);
-                  setRoomConfig({
-                    difficulty: selectedProblem.difficulty,
-                    problem: e.target.value,
-                  });
+                  const selectedProblem = problems.find((p) => p._id === e.target.value);
+                  setRoomConfig({ problemId: selectedProblem._id, problem: selectedProblem.title });
                 }}
               >
                 <option value="" disabled>
@@ -119,7 +116,7 @@ function CreateSessionModal({
                 </option>
 
                 {problems.map((problem) => (
-                  <option key={problem.id} value={problem.title}>
+                  <option key={problem._id} value={problem._id}>
                     {problem.title} ({problem.difficulty})
                   </option>
                 ))}
@@ -168,7 +165,7 @@ function CreateSessionModal({
                 <div className="mt-4 border border-gray-200 rounded-lg p-4 bg-gray-50">
                   <h4 className="font-bold text-lg mb-2">{generatedProblem.title}</h4>
                   <p className="text-sm text-gray-600 line-clamp-3 mb-4">
-                    {generatedProblem.description.text.replace(/<[^>]*>?/gm, '')}
+                    {(generatedProblem.description?.text || "").replace(/<[^>]*>?/gm, '')}
                   </p>
 
                   {saveProblemMutation.isPending ? (
@@ -217,7 +214,7 @@ function CreateSessionModal({
           <button
             className="ui-btn ui-btn-primary"
             onClick={onCreateRoom}
-            disabled={isCreating || !roomConfig.problem || saveProblemMutation.isPending}
+            disabled={isCreating || !roomConfig.problemId || saveProblemMutation.isPending}
           >
             {isCreating ? (
               <LoaderIcon className="size-5 animate-spin" />

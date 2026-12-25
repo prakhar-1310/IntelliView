@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { PROBLEMS } from "../data/problems";
 import Navbar from "../components/Navbar";
 import { useQuery } from "@tanstack/react-query";
 import { problemApi } from "../api/problems";
@@ -11,7 +10,7 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ProblemDescription from "../components/ProblemDescription";
 import Popover from "../components/Popover";
 import Spinner from "../components/Spinner";
-import { getMistakesAndCorrectionFromGrok } from "../lib/grok";
+import { getCodeReview } from "../lib/grok";
 import OutputPanel from "../components/OutputPanel";
 import CodeEditorPanel from "../components/CodeEditorPanel";
 import { useIsCompact } from "../hooks/useIsCompact";
@@ -29,7 +28,7 @@ function ProblemPage() {
   const debugBtnRef = useRef();
 
   // Debug handler
-  const handleDebugCode = async (e) => {
+  const handleDebugCode = async () => {
     if (debugPopoverOpen) {
       setDebugPopoverOpen(false);
       return;
@@ -37,12 +36,13 @@ function ProblemPage() {
     setIsRunning(true);
     setDebugPopoverOpen(true);
     setDebugPopoverContent("Analyzing code...");
-    try {
-      const result = await getMistakesAndCorrectionFromGrok(code, selectedLanguage);
-      setDebugPopoverContent(Array.isArray(result) ? result.join("\n\n") : result);
-    } catch (err) {
-      setDebugPopoverContent("Failed to get debug analysis.");
-    }
+    setDebugPopoverContent(
+      await getCodeReview({
+        code,
+        language: selectedLanguage,
+        description: currentProblem?.description?.text,
+      })
+    );
     setIsRunning(false);
   };
   const id = decodeURIComponent(useParams().id);
@@ -56,6 +56,7 @@ function ProblemPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [isAccepted, setIsAccepted] = useState(false);
   const loadedProblemIdRef = useRef(null);
+  const draftsRef = useRef({}); // code per language, so switching language loses nothing
 
   // Fetch problems from database
   const { data: dbProblems, isLoading: isLoadingProblems } = useQuery({
@@ -63,14 +64,12 @@ function ProblemPage() {
     queryFn: problemApi.getProblems,
   });
 
-  // Combine static and database problems
+  // Number the problems
   useEffect(() => {
-    const staticProblems = Object.values(PROBLEMS);
-    const dynamicProblems = dbProblems?.problems || [];
-    const combined = [...staticProblems, ...dynamicProblems];
+    const problems = dbProblems?.problems || [];
     
     // Add sequence number but keep original ID
-    const problemsWithSequence = combined.map((problem, index) => ({
+    const problemsWithSequence = problems.map((problem, index) => ({
       ...problem,
       sequenceNumber: index + 1,
     }));
@@ -85,6 +84,7 @@ function ProblemPage() {
       // must not replace what the user has written
       if (loadedProblemIdRef.current !== id) {
         loadedProblemIdRef.current = id;
+        draftsRef.current = {};
         setCode(problem.starterCode?.[selectedLanguage] || "");
         setOutput(null);
       }
@@ -93,8 +93,9 @@ function ProblemPage() {
 
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
+    draftsRef.current[selectedLanguage] = code;
     setSelectedLanguage(newLang);
-    setCode(currentProblem?.starterCode?.[newLang] || "");
+    setCode(draftsRef.current[newLang] ?? currentProblem?.starterCode?.[newLang] ?? "");
     setOutput(null);
     setIsAccepted(false);
   };

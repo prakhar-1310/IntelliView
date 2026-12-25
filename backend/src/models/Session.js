@@ -6,6 +6,12 @@ const sessionSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // older sessions only have the title above
+    problemId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Problem",
+      default: null,
+    },
     difficulty: {
       type: String,
       enum: ["easy", "medium", "hard"],
@@ -41,6 +47,9 @@ const sessionSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+sessionSchema.index({ status: 1, host: 1 });
+sessionSchema.index({ status: 1, participant: 1 });
 
 const Session = mongoose.model("Session", sessionSchema);
 

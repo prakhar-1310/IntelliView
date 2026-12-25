@@ -1,23 +1,23 @@
-// Send code to Groq and get mistakes and corrected code
-export async function getMistakesAndCorrectionFromGrok(code, language) {
-  const prompt = `Analyze the following ${language} code. List any mistakes, then provide the corrected code.\n\nCode:\n${code}`;
+import axios from "./axios";
+
+const errorText = (error, fallback) => error.response?.data?.error || fallback;
+
+/** AI hints for a problem, from vague to detailed. */
+export async function getHints(description) {
   try {
-    const response = await axios.post('/grok/hint', { prompt });
-    return response.data.hints || ['No response available.'];
-  } catch (err) {
-    return ['Failed to fetch analysis.'];
+    const response = await axios.post("/grok/hint", { description });
+    return response.data.hints || ["No hint available."];
+  } catch (error) {
+    return [errorText(error, "Failed to fetch hint.")];
   }
 }
-// grok.js - Utility to call Grok API for hint generation
-import axios from './axios';
 
-// Call backend proxy endpoint
-export async function getHintFromGrok(description) {
-  const prompt = `Give a helpful hint for the following coding problem. Do not give the answer.\n\nDescription:\n${description}`;
+/** Explains the mistakes in the code and gives a corrected version. */
+export async function getCodeReview({ code, language, description }) {
   try {
-    const response = await axios.post('/grok/hint', { prompt });
-    return response.data.hints || ['No hint available.'];
-  } catch (err) {
-    return ['Failed to fetch hint.'];
+    const response = await axios.post("/grok/debug", { code, language, description });
+    return response.data.analysis;
+  } catch (error) {
+    return errorText(error, "Failed to analyze the code.");
   }
 }

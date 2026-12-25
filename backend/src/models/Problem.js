@@ -40,6 +40,11 @@ const problemSchema = new mongoose.Schema(
       java: String,
       cpp: String,
     },
+    // false: only the creator, and people in their sessions, can see it
+    isPublic: {
+      type: Boolean,
+      default: true,
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

@@ -28,12 +28,6 @@ const getPlatformStats = async (req, res) => {
           const medium = submissions.find(s => s.difficulty === 'Medium')?.count || 0;
           const hard = submissions.find(s => s.difficulty === 'Hard')?.count || 0;
           
-          console.log('LeetCode Raw Data:', {
-            contestRanking: stats.contestRanking,
-            badges: stats.badges?.length || 0,
-            profile: stats.profile
-          });
-          
           stats = {
             username: stats.username,
             totalQuestions: easy + medium + hard,
@@ -52,13 +46,7 @@ const getPlatformStats = async (req, res) => {
             upcomingBadges: Array.isArray(stats.upcomingBadges) ? stats.upcomingBadges : [],
           };
           
-          console.log('LeetCode Processed Data:', {
-            contestRating: stats.contestRating,
-            contestRanking: stats.contestRanking,
-            contestsAttended: stats.contestsAttended,
-            badgesCount: stats.badges.length
-          });
-        }
+}
         break;
       case 'codeforces':
         stats = await getCodeForcesStats(username);
@@ -71,6 +59,7 @@ const getPlatformStats = async (req, res) => {
             contests: stats.contests,
             problemsSolved: stats.problemsSolved || 0,
             activeDays: stats.activeDays || 0,
+            activeDates: stats.activeDates || [],
           };
         }
         break;

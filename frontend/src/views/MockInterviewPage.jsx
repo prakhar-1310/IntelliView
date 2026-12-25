@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
 import Navbar from "../components/Navbar";
 import { PageHeader } from "../components/PageLayout";
 import { interviewApi } from "../api/interview";
@@ -218,7 +217,6 @@ function QuestionAccordion({ qa, index, isOpen, onToggle }) {
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 function MockInterviewPage() {
   const router = useRouter();
-  const { user } = useUser();
 
   const [stage, setStage] = useState("setup");
 
@@ -234,7 +232,6 @@ function MockInterviewPage() {
   const [currentQIndex, setCurrentQIndex]       = useState(0);
   const [answers, setAnswers]                   = useState([]);
   const [currentAnswer, setCurrentAnswer]       = useState("");
-  const [manualText, setManualText]             = useState("");
   const [isListening, setIsListening]           = useState(false);
   const [isSpeaking, setIsSpeaking]             = useState(false);
   const [voiceEnabled, setVoiceEnabled]         = useState(true);
@@ -276,6 +273,7 @@ function MockInterviewPage() {
   const videoStreamRef = useRef(null);
   const recordedChunksRef = useRef([]);
   const [videoUrl, setVideoUrl] = useState(null);
+  const [videoExtension, setVideoExtension] = useState("webm");
   const [isCameraOn, setIsCameraOn] = useState(false);
 
   // Frame Capture for AI Visual Analysis
@@ -314,11 +312,21 @@ function MockInterviewPage() {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       videoStreamRef.current = stream;
       setIsCameraOn(true);
+    } catch (err) {
+      console.error("Camera access denied or failed:", err);
+      toast.error("Camera access denied. Cannot record video.");
+      return;
+    }
+
+    try {
+      const stream = videoStreamRef.current;
+      // Chrome, Edge and Firefox record WebM; some iPhones only MP4
+      const mimeType = ["video/webm", "video/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
       if (liveVideoRef.current) {
         liveVideoRef.current.srcObject = stream;
       }
       
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
       mediaRecorderRef.current = mediaRecorder;
       recordedChunksRef.current = [];
       
@@ -329,15 +337,16 @@ function MockInterviewPage() {
       };
       
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
         const url = URL.createObjectURL(blob);
         setVideoUrl(url);
+        setVideoExtension(mimeType.split("/")[1]);
       };
       
       mediaRecorder.start();
     } catch (err) {
-      console.error("Camera access denied or failed:", err);
-      toast.error("Camera access denied. Cannot record video.");
+      console.error("Recording failed:", err);
+      toast.error("This browser cannot record video. The interview continues without a recording.");
     }
   };
 
@@ -355,7 +364,9 @@ function MockInterviewPage() {
   const stopListening = useCallback(() => {
     isIntentionallyStopped.current = true;
     if (recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch (_) {}
+      // a late result must not end up in the answer to the next question
+      recognitionRef.current.onresult = null;
+      try { recognitionRef.current.stop(); } catch { /* already stopped */ }
       recognitionRef.current = null;
     }
     setIsListening(false);
@@ -369,7 +380,7 @@ function MockInterviewPage() {
     }
     
     if (recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch (_) {}
+      try { recognitionRef.current.stop(); } catch { /* already stopped */ }
     }
     
     isIntentionallyStopped.current = false;
@@ -491,7 +502,7 @@ function MockInterviewPage() {
       setAnswers(new Array(data.questions.length).fill(""));
       setCurrentQIndex(0);
       setCurrentAnswer("");
-      setManualText("");
+
       setAnswerSubmitted(false);
       setStartTime(Date.now());
       endTimeRef.current = null;
@@ -517,7 +528,7 @@ function MockInterviewPage() {
     if (currentQIndex < questions.length - 1) {
       setCurrentQIndex((i) => i + 1);
       setCurrentAnswer("");
-      setManualText("");
+
       setAnswerSubmitted(false);
     } else {
       stopCameraAndRecording();
@@ -555,7 +566,12 @@ function MockInterviewPage() {
         // Refresh history
         const histRes = await interviewApi.getHistory();
         if (histRes.success) setHistory(histRes.interviews || []);
-      } catch (_) {}
+      } catch (saveError) {
+        console.error("Failed to save the report:", saveError);
+        toast.error("Your report could not be saved to your history. Take a screenshot if you want to keep it.", {
+          duration: 8000,
+        });
+      }
       setStage("report");
       speak(`Interview complete! Your score is ${data.evaluation.overallScore} out of 100. Grade: ${data.evaluation.grade}.`);
     } catch (err) {
@@ -604,6 +620,7 @@ function MockInterviewPage() {
           visualAnalysis: res.interview.visualAnalysis,
         });
         setSelectedTopic(res.interview.topic);
+        if (res.interview.topic === "custom") setCustomTopicInput(res.interview.topicLabel || "");
         setDifficulty(res.interview.difficulty);
         setQuestionCount(res.interview.questionCount);
         setStage("report");
@@ -629,7 +646,7 @@ function MockInterviewPage() {
     setAnswers([]);
     setCurrentQIndex(0);
     setCurrentAnswer("");
-    setManualText("");
+
     setIsListening(false);
     setIsSpeaking(false);
     setReport(null);
@@ -1109,7 +1126,7 @@ function MockInterviewPage() {
                   {currentAnswer && (
                     <div className="flex justify-between items-center mt-4 pt-4 border-t border-black/5">
                       <button
-                        onClick={() => { setCurrentAnswer(""); setManualText(""); stopListening(); }}
+                        onClick={() => { setCurrentAnswer(""); stopListening(); }}
                         className="text-xs font-medium text-black/40 hover:text-red-500 transition-colors uppercase tracking-wider"
                       >
                         Clear Answer
@@ -1334,7 +1351,7 @@ function MockInterviewPage() {
                     </p>
                     <a
                       href={videoUrl}
-                      download="mock_interview_recording.webm"
+                      download={`mock_interview_recording.${videoExtension}`}
                       className="flex items-center justify-center gap-3 px-6 py-3.5 bg-[#d4af37] text-white font-bold text-[10px] tracking-wider uppercase hover:bg-[#451a21] transition-all duration-300 shadow-sm w-max mt-2"
                     >
                       <DownloadIcon className="size-4" />

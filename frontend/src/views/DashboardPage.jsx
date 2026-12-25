@@ -17,22 +17,19 @@ function DashboardPage() {
   const router = useRouter();
   const { user } = useUser();
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [roomConfig, setRoomConfig] = useState({ problem: "", difficulty: "" });
+  const [roomConfig, setRoomConfig] = useState({ problemId: "", problem: "" });
 
   const createSessionMutation = useCreateSession();
 
   const { data: activeSessionsData, isLoading: loadingActiveSessions } = useActiveSessions();
-  const { data: myActiveSessionsData, isLoading: loadingMyActiveSessions } = useMyActiveSessions();
+  const { data: myActiveSessionsData } = useMyActiveSessions();
   const { data: recentSessionsData, isLoading: loadingRecentSessions } = useMyRecentSessions();
 
   const handleCreateRoom = () => {
-    if (!roomConfig.problem || !roomConfig.difficulty) return;
+    if (!roomConfig.problemId) return;
 
     createSessionMutation.mutate(
-      {
-        problem: roomConfig.problem,
-        difficulty: roomConfig.difficulty.toLowerCase(),
-      },
+      { problemId: roomConfig.problemId },
       {
         onSuccess: (data) => {
           setShowCreateModal(false);
@@ -42,27 +39,12 @@ function DashboardPage() {
     );
   };
 
-  const activeSessions = activeSessionsData?.sessions || [];
   const activeSessionsCount = activeSessionsData?.count || 0;
   const myActiveSessions = myActiveSessionsData?.sessions || [];
   const recentSessions = recentSessionsData?.sessions || [];
   
-  // Get the ongoing session (first active session hosted by current user)
-  const ongoingSession = myActiveSessions.length > 0 ? myActiveSessions[0] : null;
-  
-  const hasActiveSession = myActiveSessions.length > 0;
-
-  const isUserInSession = (session) => {
-    if (!user.id) return false;
-
-    return session.host?.clerkId === user.id || session.participant?.clerkId === user.id;
-  };
-
-  const handleRejoinSession = () => {
-    if (ongoingSession) {
-      router.push(`/session/${ongoingSession._id}`);
-    }
-  };
+  // Hosting is limited to one session at a time; taking part in others does not count
+  const isHosting = myActiveSessions.some((session) => session.host?.clerkId === user?.id);
 
   return (
     <>
@@ -70,20 +52,20 @@ function DashboardPage() {
         <Navbar />
         <WelcomeSection 
           onCreateSession={() => setShowCreateModal(true)} 
-          hasActiveSession={hasActiveSession}
+          hasActiveSession={isHosting}
         />
 
         {/* Grid layout */}
         <div className="page-container py-8">
-          {/* Ongoing Session for Host */}
-          {ongoingSession && (
-            <OngoingSession 
-              session={ongoingSession}
-              onRejoin={handleRejoinSession}
-              isLoading={false}
+          {myActiveSessions.map((session) => (
+            <OngoingSession
+              key={session._id}
+              session={session}
+              isHost={session.host?.clerkId === user?.id}
+              onRejoin={() => router.push(`/session/${session._id}`)}
             />
-          )}
-          
+          ))}
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <StatsCards
               activeSessionsCount={activeSessionsCount}
@@ -92,7 +74,6 @@ function DashboardPage() {
             <ActiveSessions
               count={activeSessionsCount}
               isLoading={loadingActiveSessions}
-              isUserInSession={isUserInSession}
             />
           </div>
 

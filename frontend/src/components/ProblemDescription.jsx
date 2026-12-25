@@ -1,6 +1,6 @@
 import { getDifficultyBadgeClass } from "../lib/utils";
 import { useState, useRef } from "react";
-import { getHintFromGrok } from "../lib/grok";
+import { getHints } from "../lib/grok";
 import Popover from "./Popover";
 import { fetchYoutubeVideo } from "../api/youtube";
 import Spinner from "./Spinner";
@@ -34,7 +34,7 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
       const url = await fetchYoutubeVideo(problem.title + " programming tutorial");
       if (url) setVideoUrl(url);
       else setError("No video found.");
-    } catch (err) {
+    } catch {
       setError("Failed to fetch video.");
     }
     setLoading(false);
@@ -54,17 +54,8 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
     try {
       const desc = problem?.description?.text || "";
       if (!desc) throw new Error("No description available");
-      const result = await getHintFromGrok(desc);
-      if (Array.isArray(result)) {
-        setHints(result);
-      } else if (result && result.hints) {
-        setHints(result.hints);
-      } else if (typeof result === 'string') {
-        setHints([result]);
-      } else {
-        setHints(["No hint available."]);
-      }
-    } catch (err) {
+      setHints(await getHints(desc));
+    } catch {
       setHintError("Failed to fetch hint.");
     }
     setHintLoading(false);
@@ -206,11 +197,11 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
                 <div className="bg-cream border border-black/5 rounded-lg p-4 font-mono overflow-x-auto text-sm space-y-1.5">
                   <div className="flex gap-2">
                     <span className="text-primary font-bold min-w-[70px]">Input:</span>
-                    <span>{example.input}</span>
+                    <span className="whitespace-pre-wrap">{example.input}</span>
                   </div>
                   <div className="flex gap-2">
                     <span className="text-secondary font-bold min-w-[70px]">Output:</span>
-                    <span>{example.output}</span>
+                    <span className="whitespace-pre-wrap">{example.output}</span>
                   </div>
                   {example.explanation && (
                     <div className="pt-2 border-t border-gray-300 mt-2">

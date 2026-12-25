@@ -23,6 +23,16 @@ const CACHE_KEYS = {
   userId: 'codefolio_user_id_cache'
 };
 
+/** LeetCode sends its calendar as JSON text: { "<unix time>": submissions }. */
+function getActiveDates(submissionCalendar) {
+  const calendar = JSON.parse(submissionCalendar || "{}");
+  return new Set(
+    Object.keys(calendar)
+      .filter((time) => calendar[time] > 0)
+      .map((time) => new Date(time * 1000).toISOString().split("T")[0])
+  );
+}
+
 function CodeFolioPage() {
   const { user } = useUser();
   const [showSetupModal, setShowSetupModal] = useState(false);
@@ -86,7 +96,7 @@ function CodeFolioPage() {
             setLoading(false);
           }
         }
-      } catch (error) {
+      } catch {
         // Fallback to localStorage on error
         const savedUsernames = localStorage.getItem(`codefolio_usernames_${user?.id}`);
         if (savedUsernames) {
@@ -128,6 +138,7 @@ function CodeFolioPage() {
     let codeforcesQuestions = 0;
     let leetcodeActiveDays = 0;
     let codeforcesActiveDays = 0;
+    let codeforcesDates = [];
     let leetcodeDataFetched = false;
     let codeforcesDataFetched = false;
     
@@ -145,7 +156,6 @@ function CodeFolioPage() {
           if (leetcodeResponse.success && leetcodeResponse.data) {
             const lcData = leetcodeResponse.data;
             
-            console.log('LeetCode Response Data:', lcData);
             
             // Parse LeetCode data structure
             leetcodeQuestions = lcData.totalQuestions || 0;
@@ -164,18 +174,9 @@ function CodeFolioPage() {
             
             toast.success('LeetCode data loaded', { id: 'leetcode-fetch' });
             
-            console.log('Mapped LeetCode Data:', {
-              rating: mockData.leetcodeRating,
-              ranking: mockData.leetcodeRanking,
-              contests: mockData.leetcodeContests,
-              badgesCount: mockData.badges.length,
-              questions: leetcodeQuestions,
-              activeDays: leetcodeActiveDays
-            });
           } else {
             const errorMsg = leetcodeResponse.message || "Could not fetch LeetCode data";
             toast.error(errorMsg, { id: 'leetcode-fetch' });
-            console.log("LeetCode API Response:", leetcodeResponse);
             newPlatformStatus.leetcode = false;
           }
         } catch (error) {
@@ -193,6 +194,7 @@ function CodeFolioPage() {
           if (cfResponse.success && cfResponse.data) {
             codeforcesQuestions = cfResponse.data.problemsSolved || 0;
             codeforcesActiveDays = cfResponse.data.activeDays || 0;
+            codeforcesDates = cfResponse.data.activeDates || [];
             mockData.codeforcesRating = cfResponse.data.rating || 0;
             mockData.codeforcesMaxRating = cfResponse.data.maxRating || 0;
             mockData.codeforcesRank = cfResponse.data.rank || "";
@@ -203,16 +205,9 @@ function CodeFolioPage() {
             
             toast.success('CodeForces data loaded', { id: 'codeforces-fetch' });
             
-            console.log('Mapped CodeForces Data:', {
-              rating: mockData.codeforcesRating,
-              rank: mockData.codeforcesRank,
-              problemsSolved: codeforcesQuestions,
-              activeDays: codeforcesActiveDays
-            });
           } else {
             const errorMsg = cfResponse.message || "Could not fetch CodeForces data";
             toast.error(errorMsg, { id: 'codeforces-fetch' });
-            console.log("CodeForces API Response:", cfResponse);
             newPlatformStatus.codeforces = false;
           }
         } catch (error) {
@@ -228,16 +223,11 @@ function CodeFolioPage() {
       
       // Calculate total questions and active days from all platforms
       mockData.totalQuestions = leetcodeQuestions + codeforcesQuestions;
-      mockData.totalActivedays = leetcodeActiveDays + codeforcesActiveDays;
+      // a day spent on both platforms is still one active day
+      const leetcodeDates = getActiveDates(mockData.submissionCalendar);
+      const sharedDays = codeforcesDates.filter((date) => leetcodeDates.has(date)).length;
+      mockData.totalActivedays = leetcodeActiveDays + codeforcesActiveDays - sharedDays;
       
-      console.log('Total Aggregation:', {
-        leetcodeQuestions,
-        codeforcesQuestions,
-        totalQuestions: mockData.totalQuestions,
-        leetcodeActiveDays,
-        codeforcesActiveDays,
-        totalActiveDays: mockData.totalActivedays
-      });
       
       // Only set profile data if at least one platform was successfully fetched
       if (!leetcodeDataFetched && !codeforcesDataFetched) {
@@ -282,7 +272,7 @@ function CodeFolioPage() {
         sessionStorage.setItem(CACHE_KEYS.usernames, JSON.stringify(newUsernames));
         fetchProfileData(newUsernames);
       }
-    } catch (error) {
+    } catch {
       toast.error("Error saving to database, saving locally.");
       localStorage.setItem(`codefolio_usernames_${user?.id}`, JSON.stringify(newUsernames));
       setUsernames(newUsernames);

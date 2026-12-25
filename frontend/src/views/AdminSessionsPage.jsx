@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
-import { isAdmin } from "../lib/admin";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import PageLayout from "../components/PageLayout";
 import Spinner from "../components/Spinner";
 import { getDifficultyBadgeClass } from "../lib/utils";
@@ -37,7 +36,7 @@ function Avatar({ user }) {
 
 function AdminSessionsPage() {
   const router = useRouter();
-  const { user, isLoaded } = useUser();
+  const { isAdmin, isLoading: isCheckingAdmin } = useIsAdmin();
   const [searchQuery, setSearchQuery] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [selectedSessionToCancel, setSelectedSessionToCancel] = useState(null);
@@ -48,12 +47,12 @@ function AdminSessionsPage() {
 
   // Protect admin route on client side
   useEffect(() => {
-    if (isLoaded && user && !isAdmin(user)) {
+    if (!isCheckingAdmin && !isAdmin) {
       router.push("/dashboard");
     }
-  }, [isLoaded, user, router]);
+  }, [isCheckingAdmin, isAdmin, router]);
 
-  if (!isLoaded || (user && !isAdmin(user))) {
+  if (!isAdmin) {
     return null;
   }
 

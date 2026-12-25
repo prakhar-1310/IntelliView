@@ -8,10 +8,24 @@ import {
 import { Loader2Icon, MessageSquareIcon, UsersIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Channel, Chat, MessageInput, MessageList, Thread, Window } from "stream-chat-react";
+import {
+  Channel,
+  Chat,
+  MessageInput,
+  MessageList,
+  Thread,
+  useChannelStateContext,
+  Window,
+} from "stream-chat-react";
 
 import "@stream-io/video-react-sdk/dist/css/styles.css";
 import "stream-chat-react/dist/css/v2/index.css";
+
+/** The chat without the hidden messages that keep the code editors in sync. */
+function PeopleMessages() {
+  const { messages } = useChannelStateContext();
+  return <MessageList messages={messages?.filter((message) => !message.sync_type)} />;
+}
 
 function VideoCallUI({ chatClient, channel, isObserver }) {
   const router = useRouter();
@@ -91,7 +105,7 @@ function VideoCallUI({ chatClient, channel, isObserver }) {
                 <Chat client={chatClient} theme="str-chat__theme-dark">
                   <Channel channel={channel}>
                     <Window>
-                      <MessageList />
+                      <PeopleMessages />
                       <MessageInput />
                     </Window>
                     <Thread />

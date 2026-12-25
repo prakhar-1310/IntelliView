@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { FilePlusIcon } from "lucide-react";
+import { Fragment, useState, useEffect } from "react";
+import { FilePlusIcon, PlusIcon, TrashIcon } from "lucide-react";
 import PageLayout from "../components/PageLayout";
+import Spinner from "../components/Spinner";
 import { problemApi } from "../api/problems";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import toast from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -25,14 +27,6 @@ const SECTIONS = [
     fields: [
       { name: "descriptionText", label: "Description", rows: 5, required: true },
       { name: "notes", label: "Notes", hint: "One per line", rows: 3 },
-      {
-        name: "examples",
-        label: "Examples",
-        hint: "Input, output and an optional explanation on separate lines. Leave a blank line between examples",
-        placeholder: "nums = [2,7,11,15], target = 9\n[0,1]\nnums[0] + nums[1] == 9",
-        rows: 6,
-        style: CODE,
-      },
       { name: "constraints", label: "Constraints", hint: "One per line", rows: 3, style: CODE },
     ],
   },
@@ -54,10 +48,13 @@ const SECTIONS = [
   },
 ];
 
+const EMPTY_EXAMPLE = { input: "", output: "", explanation: "" };
+
 function AddProblem() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get('edit');
+  const { isAdmin, isLoading: isCheckingAdmin } = useIsAdmin();
   const [isLoading, setIsLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState({
@@ -67,7 +64,7 @@ function AddProblem() {
     category: "",
     descriptionText: "",
     notes: "",
-    examples: "",
+    examples: [EMPTY_EXAMPLE],
     constraints: "",
     pyCode: "",
     javaCode: "",
@@ -80,6 +77,11 @@ function AddProblem() {
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
+
+  const setExamples = (examples) => setForm({ ...form, examples });
+
+  const changeExample = (index, field, value) =>
+    setExamples(form.examples.map((ex, i) => (i === index ? { ...ex, [field]: value } : ex)));
 
   // Load problem data for editing
   useEffect(() => {
@@ -96,9 +98,11 @@ function AddProblem() {
             category: problem.category,
             descriptionText: problem.description.text,
             notes: problem.description.notes.join('\n'),
-            examples: problem.examples.map(ex => 
-              `${ex.input}\n${ex.output}${ex.explanation ? '\n' + ex.explanation : ''}`
-            ).join('\n\n'),
+            examples: problem.examples.map(({ input, output, explanation }) => ({
+              input: input || '',
+              output: output || '',
+              explanation: explanation || '',
+            })),
             constraints: problem.constraints.join('\n'),
             pyCode: problem.starterCode.python || '',
             javaCode: problem.starterCode.java || '',
@@ -127,16 +131,7 @@ function AddProblem() {
           text: form.descriptionText,
           notes: form.notes.split("\n").filter(Boolean),
         },
-        examples: form.examples
-          .split("\n\n")
-          .map((ex) => {
-            const lines = ex.split("\n");
-            return {
-              input: lines[0] || "",
-              output: lines[1] || "",
-              explanation: lines[2] || undefined,
-            };
-          }),
+        examples: form.examples.filter((ex) => ex.input.trim() || ex.output.trim()),
         constraints: form.constraints.split("\n").filter(Boolean),
         starterCode: {
           python: form.pyCode,
@@ -159,7 +154,7 @@ function AddProblem() {
       }
       router.push("/problems");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to create problem");
+      toast.error(error.response?.data?.message || "Failed to save the problem");
     } finally {
       setIsLoading(false);
     }
@@ -198,6 +193,74 @@ function AddProblem() {
     );
   };
 
+  const renderExamples = () => (
+    <section className="ui-card p-6">
+      <h2 className="ui-card-title mb-5">Examples</h2>
+      <div className="space-y-5">
+        {form.examples.map((example, index) => (
+          <div key={index} className="border border-black/10 rounded-lg p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="ui-label">Example {index + 1}</h3>
+              <button
+                type="button"
+                onClick={() => setExamples(form.examples.filter((_, i) => i !== index))}
+                aria-label={`Remove example ${index + 1}`}
+                className="p-2 rounded-lg text-error hover:bg-error/10 transition-colors"
+              >
+                <TrashIcon className="size-4" />
+              </button>
+            </div>
+            {[
+              ["input", "Input"],
+              ["output", "Output"],
+              ["explanation", "Explanation (optional)"],
+            ].map(([field, label]) => (
+              <div key={field}>
+                <label htmlFor={`example-${index}-${field}`} className="ui-label mb-2">
+                  {label}
+                </label>
+                <textarea
+                  id={`example-${index}-${field}`}
+                  rows={2}
+                  value={example[field]}
+                  onChange={(e) => changeExample(index, field, e.target.value)}
+                  className={`ui-input ${CODE}`}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => setExamples([...form.examples, EMPTY_EXAMPLE])}
+          className="ui-btn ui-btn-outline"
+        >
+          <PlusIcon className="size-4" />
+          Add example
+        </button>
+      </div>
+    </section>
+  );
+
+  if (!isAdmin) {
+    return (
+      <PageLayout>
+        <div className="py-16 text-center">
+          {isCheckingAdmin ? (
+            <Spinner />
+          ) : (
+            <>
+              <h1 className="text-2xl font-light text-primary mb-3">Admins only</h1>
+              <p className="text-black/60 font-light">
+                To use your own problem in an interview, choose &quot;Generate Custom&quot; when you create a session.
+              </p>
+            </>
+          )}
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout
       icon={<FilePlusIcon className="size-6" />}
@@ -206,10 +269,13 @@ function AddProblem() {
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         {SECTIONS.map((section) => (
-          <section key={section.title} className="ui-card p-6">
-            <h2 className="ui-card-title mb-5">{section.title}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">{section.fields.map(renderField)}</div>
-          </section>
+          <Fragment key={section.title}>
+            <section className="ui-card p-6">
+              <h2 className="ui-card-title mb-5">{section.title}</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">{section.fields.map(renderField)}</div>
+            </section>
+            {section.title === "Question" && renderExamples()}
+          </Fragment>
         ))}
 
         <div className="flex justify-end gap-3">
