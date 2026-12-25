@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import Navbar from "../components/Navbar";
+import PageLayout from "../components/PageLayout";
+import Spinner from "../components/Spinner";
 import { ExternalLinkIcon, CalendarIcon, TrophyIcon } from "lucide-react";
 
 function ContestsPage() {
@@ -54,8 +55,8 @@ function ContestsPage() {
   };
 
   const ContestCard = ({ contest }) => (
-    <div className="bg-white border border-black/10 hover:border-[#451a21]/30 transition-all shadow-sm hover:shadow-md p-6">
-      <h2 className="text-lg font-serif font-medium text-[#451a21] mb-4">{contest.name}</h2>
+    <div className="ui-card p-6 flex flex-col hover:border-primary/30 hover:shadow-md transition-all">
+      <h2 className="text-lg font-normal text-primary mb-4">{contest.name}</h2>
       <div className="space-y-2 text-sm text-black/60">
         <div className="flex items-center gap-2">
           <CalendarIcon className="size-4 text-[#d4af37]" />
@@ -66,12 +67,12 @@ function ContestsPage() {
           <span>Duration: {Math.round(contest.durationMinutes)} minutes</span>
         </div>
       </div>
-      <div className="mt-6 flex justify-end">
+      <div className="mt-auto pt-6 flex justify-end">
         <a
           href={contest.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="px-6 py-2 bg-[#451a21] hover:bg-[#d4af37] text-white text-[10px] font-bold tracking-wider uppercase transition-all flex items-center gap-2"
+          className="ui-btn ui-btn-primary"
         >
           View Contest
           <ExternalLinkIcon className="size-4" />
@@ -80,9 +81,9 @@ function ContestsPage() {
     </div>
   );
 
-  const ContestSection = ({ title, contests, bgColor }) => (
-    <div className="mb-12">
-      <h2 className="text-3xl font-serif font-light text-[#451a21] mb-8 flex items-center gap-4">
+  const ContestSection = ({ title, contests }) => (
+    <div className="mb-8">
+      <h2 className="text-2xl font-light text-primary mb-6 flex items-center gap-4">
         <div className="h-[2px] w-12 bg-[#d4af37]"></div>
         {title}
       </h2>
@@ -93,7 +94,7 @@ function ContestsPage() {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-black/5 shadow-sm p-8">
+        <div className="ui-card p-8">
           <p className="text-black/50 text-center font-light">No upcoming contests available</p>
         </div>
       )}
@@ -101,40 +102,28 @@ function ContestsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#fdfcfb]">
-      <Navbar />
-
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        {/* HEADER */}
-        <div className="mb-12 border-b border-black/5 pb-8">
-          <h1 className="text-5xl font-serif font-light text-[#451a21] mb-3 tracking-tight">Upcoming Contests</h1>
-          <p className="text-lg text-black/60 font-light">
-            Discover and participate in coding contests from top platforms
-          </p>
-        </div>
-
+    <PageLayout
+      icon={<TrophyIcon className="size-6" />}
+      title="Upcoming Contests"
+      subtitle="Discover and participate in coding contests from top platforms"
+    >
         {loading ? (
           <div className="flex items-center justify-center min-h-96">
-            <div className="text-center">
-              <div className="size-16 border-4 border-[#451a21]/20 border-t-[#451a21] rounded-full animate-spin mb-4"></div>
-              <p className="text-black/60 font-light">Fetching upcoming contests...</p>
-            </div>
+            <Spinner label="Fetching upcoming contests..." />
           </div>
         ) : codeforceContests.length > 0 ? (
           <ContestSection
             title="Upcoming Codeforces Contests"
             contests={codeforceContests}
-            bgColor="text-blue-600"
           />
         ) : (
-          <div className="bg-white border border-black/5 shadow-sm p-8">
+          <div className="ui-card p-8">
             <p className="text-black/50 text-center font-light">
               Unable to fetch contests at this moment. Please try again later.
             </p>
           </div>
         )}
-      </div>
-    </div>
+    </PageLayout>
   );
 }
 

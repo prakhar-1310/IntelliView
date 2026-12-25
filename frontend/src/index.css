@@ -9,6 +9,7 @@
   --color-success: #00b894;
   --color-warning: #fdcb6e;
   --color-error: #d63031;
+  --color-cream: #fdfcfb;
 }
 
 /* Add cursor pointer to buttons by default - this is coming from tailwind docs */
@@ -20,11 +21,60 @@
 
   /* Apply luxury theme fonts and colors globally */
   body {
-    @apply bg-white text-neutral;
+    @apply bg-cream text-neutral;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Georgia', 'Times New Roman', serif;
+  }
+}
+
+/* Shared look of every page. Utilities on the same element still override these. */
+@layer components {
+  .page-container {
+    @apply w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10;
+  }
+
+  .ui-card {
+    @apply bg-white border border-primary/10 rounded-lg shadow-sm;
+  }
+
+  .ui-card-title {
+    @apply text-xl font-normal text-primary;
+  }
+
+  .ui-stat {
+    @apply text-4xl font-serif font-light text-primary;
+  }
+
+  .ui-label {
+    @apply block text-[11px] font-bold tracking-wider uppercase text-primary;
+  }
+
+  .ui-tag {
+    @apply inline-block px-2.5 py-1 rounded bg-secondary/20 text-primary text-[10px] font-bold tracking-wider uppercase;
+  }
+
+  .ui-input {
+    @apply w-full px-4 py-2.5 bg-white border border-black/15 rounded-lg text-sm transition-colors
+      focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
+  }
+
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-xs font-bold tracking-wider
+      uppercase whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .ui-btn-primary {
+    @apply bg-primary text-white not-disabled:hover:bg-primary/85;
+  }
+
+  .ui-btn-gold {
+    @apply bg-secondary text-primary not-disabled:hover:bg-secondary/80;
+  }
+
+  .ui-btn-outline {
+    @apply bg-white border border-black/15 text-black/70 not-disabled:hover:border-primary/40 not-disabled:hover:text-primary;
   }
 }
 

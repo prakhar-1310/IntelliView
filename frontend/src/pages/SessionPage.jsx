@@ -15,6 +15,7 @@ import OutputPanel from "../components/OutputPanel";
 import { useQuery } from "@tanstack/react-query";
 import { problemApi } from "../api/problems";
 
+import { useIsCompact } from "../hooks/useIsCompact";
 import useStreamClient from "../hooks/useStreamClient";
 import { StreamCall, StreamVideo } from "@stream-io/video-react-sdk";
 import VideoCallUI from "../components/VideoCallUI";
@@ -23,6 +24,7 @@ function SessionPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useUser();
+  const isCompact = useIsCompact();
   const [searchParams] = useSearchParams();
   const [joinError, setJoinError] = useState("");
   const [isObserver, setIsObserver] = useState(false);
@@ -273,32 +275,28 @@ function SessionPage() {
   };
 
   return (
-    <div className="h-screen bg-white flex flex-col">
+    <div className="h-screen bg-cream flex flex-col">
       <Navbar />
 
-      <div className="flex-1">
-        <PanelGroup direction="horizontal">
+      {/* on small screens the panels stack and the page scrolls */}
+      <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+        <div className="h-[200vh] lg:h-full">
+        <PanelGroup direction={isCompact ? "vertical" : "horizontal"}>
           {/* LEFT PANEL - CODE EDITOR & PROBLEM DETAILS */}
-          <Panel defaultSize={50} minSize={30}>
+          <Panel defaultSize={isCompact ? 65 : 50} minSize={30}>
             <PanelGroup direction="vertical">
               {/* PROBLEM DSC PANEL */}
               <Panel defaultSize={50} minSize={20}>
-                <div className="h-full overflow-y-auto bg-gray-50">
+                <div className="h-full overflow-y-auto bg-cream">
                   {/* HEADER SECTION */}
-                  <div className="p-6 bg-white border-b border-gray-300">
-                    <div className="flex items-start justify-between mb-3">
+                  <div className="p-6 bg-white border-b border-black/10">
+                    <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
                       <div>
-                        <h1 className="text-3xl font-bold text-gray-900">
+                        <h1 className="text-2xl font-light text-primary">
                           {session?.problem || "Loading..."}
                         </h1>
                         {problemData?.category && (
-                          <span className={`px-3 py-1.5 rounded-full text-[9px] font-bold tracking-wider uppercase text-white inline-block mt-1 ${
-                            session?.difficulty?.toLowerCase() === 'easy' ? 'bg-[#22c55e]' :
-                            session?.difficulty?.toLowerCase() === 'medium' ? 'bg-[#eab308]' :
-                            'bg-[#ef4444]'
-                          }`}>
-                            {problemData.category}
-                          </span>
+                          <span className="ui-tag mt-2">{problemData.category}</span>
                         )}
                         <p className="text-gray-900/60 mt-2">
                           Host: {session?.host?.name || "Loading..."} •{" "}
@@ -306,7 +304,7 @@ function SessionPage() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         {isAccepted && (
                           <span className="px-3 py-1.5 bg-green-500 text-white rounded-full font-semibold text-sm gap-2">
                             ✓ Accepted
@@ -324,7 +322,7 @@ function SessionPage() {
                           <button
                             onClick={handleCopySessionCode}
                             title="Copy session code to share"
-                            className="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors text-sm font-medium flex items-center gap-2"
+                            className="ui-btn ui-btn-gold px-3 py-2"
                           >
                             {copiedCode ? (
                               <>
@@ -343,7 +341,7 @@ function SessionPage() {
                           <button
                             onClick={handleEndSession}
                             disabled={endSessionMutation.isPending}
-                            className="px-3 py-1.5 bg-red-500 text-white hover:bg-red-600 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="ui-btn bg-error hover:bg-error/85 text-white px-3 py-2"
                           >
                             {endSessionMutation.isPending ? (
                               <Loader2Icon className="w-4 h-4 animate-spin" />
@@ -357,7 +355,7 @@ function SessionPage() {
                           <button
                             onClick={handleLeaveSession}
                             disabled={leaveSessionMutation.isPending}
-                            className="px-3 py-1.5 bg-red-500 text-white hover:bg-red-600 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="ui-btn bg-error hover:bg-error/85 text-white px-3 py-2"
                           >
                             {leaveSessionMutation.isPending ? (
                               <Loader2Icon className="w-4 h-4 animate-spin" />
@@ -377,8 +375,8 @@ function SessionPage() {
                   <div className="p-6 space-y-6">
                     {/* problem desc */}
                     {problemData?.description && (
-                      <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-300">
-                        <h2 className="text-xl font-bold mb-4 text-gray-900">Description</h2>
+                      <div className="ui-card p-5">
+                        <h2 className="ui-card-title mb-4">Description</h2>
                         <div className="space-y-3 text-base leading-relaxed">
                           <p className="text-gray-900/90">{problemData.description.text}</p>
                           {problemData.description.notes?.map((note, idx) => (
@@ -392,8 +390,8 @@ function SessionPage() {
 
                     {/* examples section */}
                     {problemData?.examples && problemData.examples.length > 0 && (
-                      <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-300">
-                        <h2 className="text-xl font-bold mb-4 text-gray-900">Examples</h2>
+                      <div className="ui-card p-5">
+                        <h2 className="ui-card-title mb-4">Examples</h2>
 
                         <div className="space-y-4">
                           {problemData.examples.map((example, idx) => (
@@ -402,7 +400,7 @@ function SessionPage() {
                                 <span className="px-2 py-1 text-xs bg-gray-200 text-gray-900 rounded">{idx + 1}</span>
                                 <p className="font-semibold text-gray-900">Example {idx + 1}</p>
                               </div>
-                              <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-1.5">
+                              <div className="bg-cream border border-black/5 rounded-lg p-4 font-mono overflow-x-auto text-sm space-y-1.5">
                                 <div className="flex gap-2">
                                   <span className="text-primary font-bold min-w-[70px]">
                                     Input:
@@ -432,8 +430,8 @@ function SessionPage() {
 
                     {/* Constraints */}
                     {problemData?.constraints && problemData.constraints.length > 0 && (
-                      <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-300">
-                        <h2 className="text-xl font-bold mb-4 text-gray-900">Constraints</h2>
+                      <div className="ui-card p-5">
+                        <h2 className="ui-card-title mb-4">Constraints</h2>
                         <ul className="space-y-2 text-gray-900/90">
                           {problemData.constraints.map((constraint, idx) => (
                             <li key={idx} className="flex gap-2">
@@ -474,11 +472,11 @@ function SessionPage() {
             </PanelGroup>
           </Panel>
 
-          <PanelResizeHandle className="w-2 bg-gray-200 hover:bg-primary transition-colors cursor-col-resize" />
+          <PanelResizeHandle className={`bg-gray-200 hover:bg-primary transition-colors ${isCompact ? "h-2" : "w-2"}`} />
 
           {/* RIGHT PANEL - VIDEO CALLS & CHAT */}
-          <Panel defaultSize={50} minSize={30}>
-            <div className="h-full bg-gray-50 p-4 overflow-auto">
+          <Panel defaultSize={isCompact ? 35 : 50} minSize={30}>
+            <div className="h-full bg-cream p-4 overflow-auto">
               {joinError ? (
                 <div className="h-full flex items-center justify-center">
                   <div className="border border-gray-200 rounded-lg bg-white shadow-xl max-w-md p-6 text-center">
@@ -523,6 +521,7 @@ function SessionPage() {
             </div>
           </Panel>
         </PanelGroup>
+        </div>
       </div>
     </div>
   );

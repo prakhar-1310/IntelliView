@@ -1,7 +1,6 @@
-import { Trophy, TrendingUp } from "lucide-react";
 import { SiLeetcode, SiCodeforces } from "react-icons/si";
 
-function CodeFolioContests({ contests, ranking, codeforcesRating, codeforcesRank, leetcodeContests, codeforcesContests, badges, hasLeetCode, hasCodeForces }) {
+function CodeFolioContests({ leetcodeContests, codeforcesContests, badges, hasLeetCode, hasCodeForces }) {
   // Only sum contests from platforms that were successfully fetched
   const totalContests = (hasLeetCode ? leetcodeContests : 0) + (hasCodeForces ? codeforcesContests : 0);
   
@@ -10,11 +9,11 @@ function CodeFolioContests({ contests, ranking, codeforcesRating, codeforcesRank
   const displayBadges = allBadges.slice(0, 4);
   
   return (
-    <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-300 space-y-6">
+    <div className="ui-card p-6 space-y-6">
       {/* Total Contests */}
       <div>
-        <p className="text-base text-neutral/60 mb-2 font-medium">Total Contests</p>
-        <p className="text-6xl font-bold text-neutral mb-6">{totalContests}</p>
+        <p className="text-sm text-black/50 mb-2">Total Contests</p>
+        <p className="ui-stat mb-6">{totalContests}</p>
         
         {/* Platform breakdown */}
         <div className="space-y-3">
@@ -41,7 +40,7 @@ function CodeFolioContests({ contests, ranking, codeforcesRating, codeforcesRank
       
       {/* Awards Section */}
       <div className="mt-6">
-        <h3 className="text-base font-semibold text-neutral mb-2">Awards</h3>
+        <h3 className="ui-card-title mb-1">Awards</h3>
         <p className="text-sm text-neutral/60 mb-4">{allBadges.length > 0 ? allBadges.length : '0'}</p>
         <div className="flex gap-3 flex-wrap">
           {displayBadges.length > 0 ? (
@@ -55,7 +54,7 @@ function CodeFolioContests({ contests, ranking, codeforcesRating, codeforcesRank
                   <img 
                     src={badge.icon} 
                     alt={badge.displayName || badge.name}
-                    className="w-16 h-16 rounded-lg shadow-lg hover:scale-110 transition-transform object-cover"
+                    className="w-16 h-16 rounded-lg hover:scale-110 transition-transform object-cover"
                     onError={(e) => {
                       console.error('Failed to load badge:', badge);
                       e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23ddd"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="24"%3E🏆%3C/text%3E%3C/svg%3E';

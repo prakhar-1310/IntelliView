@@ -64,7 +64,7 @@ function DashboardPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#fdfcfb]">
+      <div className="min-h-screen bg-cream">
         <Navbar />
         <WelcomeSection 
           onCreateSession={() => setShowCreateModal(true)} 
@@ -72,7 +72,7 @@ function DashboardPage() {
         />
 
         {/* Grid layout */}
-        <div className="container mx-auto px-6 pb-16">
+        <div className="page-container py-8">
           {/* Ongoing Session for Host */}
           {ongoingSession && (
             <OngoingSession 

@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router";
-import Navbar from "../components/Navbar";
+import PageLayout from "../components/PageLayout";
 
 import { PROBLEMS } from "../data/problems";
-import { ChevronRightIcon, Code2Icon, EditIcon, TrashIcon } from "lucide-react";
+import { BookOpenIcon, ChevronRightIcon, EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { getDifficultyBadgeClass } from "../lib/utils";
 import { useUser } from "@clerk/clerk-react";
 import { isAdmin } from "../lib/admin";
@@ -89,48 +89,36 @@ function ProblemsPage() {
     return matchesSearch && matchesDifficulty;
   });
 
-  const easyProblemsCount = problems.filter((p) => p.difficulty === "Easy").length;
-  const mediumProblemsCount = problems.filter((p) => p.difficulty === "Medium").length;
-  const hardProblemsCount = problems.filter((p) => p.difficulty === "Hard").length;
-
   // Calculate stats for filtered problems
   const filteredEasyCount = filteredProblems.filter((p) => p.difficulty === "Easy").length;
   const filteredMediumCount = filteredProblems.filter((p) => p.difficulty === "Medium").length;
   const filteredHardCount = filteredProblems.filter((p) => p.difficulty === "Hard").length;
 
   return (
-    <div className="min-h-screen bg-[#fdfcfb]">
-      <Navbar />
-
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        {/* HEADER */}
-        <div className="mb-8 flex items-center justify-between border-b border-black/5 pb-8">
-          <div>
-            <h1 className="text-5xl font-serif font-light text-[#451a21] tracking-tight mb-2">Practice Problems</h1>
-            <p className="text-lg text-black/60 font-light">
-              Sharpen your coding skills with these curated problems
-            </p>
-          </div>
-
-          <Link
-            to="/add-problem"
-            className={`px-6 py-2 bg-[#451a21] hover:bg-[#d4af37] text-white text-[10px] font-bold tracking-wider uppercase transition-all ${!isAdmin(user) ? 'hidden' : ''}`}
-          >
-            + Add Problem
+    <PageLayout
+      icon={<BookOpenIcon className="size-6" />}
+      title="Practice Problems"
+      subtitle="Sharpen your coding skills with these curated problems"
+      actions={
+        isAdmin(user) && (
+          <Link to="/add-problem" className="ui-btn ui-btn-primary">
+            <PlusIcon className="size-4" />
+            Add Problem
           </Link>
-        </div>
-
+        )
+      }
+    >
         {/* SEARCH AND FILTER SECTION */}
-        <div className="mb-8 space-y-4 bg-white rounded-lg p-6 shadow-sm border border-black/10">
+        <div className="ui-card mb-8 space-y-4 p-6">
           {/* Search Bar */}
           <div>
-            <label className="block text-[10px] font-bold tracking-wider uppercase mb-2 text-[#451a21]">
+            <label className="ui-label mb-2">
               Search Problems
             </label>
             <input
               type="text"
               placeholder="Search by title, category, or description..."
-              className="w-full px-4 py-2 border border-black/10 rounded focus:outline-none focus:border-[#451a21] transition-all"
+              className="ui-input"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -138,50 +126,21 @@ function ProblemsPage() {
 
           {/* Difficulty Filter */}
           <div>
-            <label className="block text-[10px] font-bold tracking-wider uppercase mb-2 text-[#451a21]">
+            <label className="ui-label mb-2">
               Filter by Difficulty
             </label>
             <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setSelectedDifficulty("all")}
-                className={`px-4 py-2 text-[10px] font-bold tracking-wider uppercase transition-all rounded ${
-                  selectedDifficulty === "all" 
-                    ? "bg-[#451a21] text-white" 
-                    : "bg-white border border-black/20 text-black/70 hover:border-[#451a21]/30"
-                }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setSelectedDifficulty("Easy")}
-                className={`px-4 py-2 text-[10px] font-bold tracking-wider uppercase transition-all rounded ${
-                  selectedDifficulty === "Easy" 
-                    ? "bg-[#22c55e] text-white" 
-                    : "bg-white border border-black/20 text-black/70 hover:border-[#22c55e]/30"
-                }`}
-              >
-                Easy
-              </button>
-              <button
-                onClick={() => setSelectedDifficulty("Medium")}
-                className={`px-4 py-2 text-[10px] font-bold tracking-wider uppercase transition-all rounded ${
-                  selectedDifficulty === "Medium" 
-                    ? "bg-[#eab308] text-white" 
-                    : "bg-white border border-black/20 text-black/70 hover:border-[#eab308]/30"
-                }`}
-              >
-                Medium
-              </button>
-              <button
-                onClick={() => setSelectedDifficulty("Hard")}
-                className={`px-4 py-2 text-[10px] font-bold tracking-wider uppercase transition-all rounded ${
-                  selectedDifficulty === "Hard" 
-                    ? "bg-[#ef4444] text-white" 
-                    : "bg-white border border-black/20 text-black/70 hover:border-[#ef4444]/30"
-                }`}
-              >
-                Hard
-              </button>
+              {["all", "Easy", "Medium", "Hard"].map((difficulty) => (
+                <button
+                  key={difficulty}
+                  onClick={() => setSelectedDifficulty(difficulty)}
+                  className={`ui-btn px-4 py-2 ${
+                    selectedDifficulty === difficulty ? "ui-btn-primary" : "ui-btn-outline"
+                  }`}
+                >
+                  {difficulty}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -194,9 +153,9 @@ function ProblemsPage() {
             <Link
               key={problem.id}
               to={`/problem/${problem.id}`}
-              className="block bg-white hover:border-[#451a21]/30 transition-all shadow-sm hover:shadow-md border border-black/10 rounded-lg p-6"
+              className="ui-card block p-6 hover:border-primary/30 hover:shadow-md transition-all"
             >
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* LEFT SIDE */}
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
@@ -204,28 +163,16 @@ function ProblemsPage() {
                       #{problem.sequenceNumber}
                     </div>
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h2 className="text-xl font-serif font-medium text-[#451a21]">{problem.title}</h2>
-                        <span className={`px-2 py-1 text-[9px] font-bold tracking-wider uppercase rounded ${
-                          problem.difficulty?.toLowerCase() === 'easy' ? 'bg-[#22c55e] text-white' :
-                          problem.difficulty?.toLowerCase() === 'medium' ? 'bg-[#eab308] text-white' :
-                          'bg-[#ef4444] text-white'
-                        }`}>
+                      <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <h2 className="text-xl font-normal text-primary">{problem.title}</h2>
+                        <span className={`px-2 py-1 text-[10px] font-bold tracking-wider uppercase rounded ${getDifficultyBadgeClass(problem.difficulty)}`}>
                           {problem.difficulty}
-                        </span>
+</span>
                       </div>
-                      <p className="text-sm text-black/60 font-light">
-                        <span className={`px-3 py-1 rounded-full text-[9px] font-bold tracking-wider uppercase text-white ${
-                          problem.difficulty?.toLowerCase() === 'easy' ? 'bg-[#22c55e]' :
-                          problem.difficulty?.toLowerCase() === 'medium' ? 'bg-[#eab308]' :
-                          'bg-[#ef4444]'
-                        }`}>
-                          {problem.category}
-                        </span>
-                      </p>
+                      <span className="ui-tag">{problem.category}</span>
                     </div>
                   </div>
-                  <p className="text-black/70 font-light mb-3">{problem.description.text}</p>
+                  <p className="text-black/70 font-light line-clamp-2">{problem.description.text}</p>
                 </div>
                 {/* RIGHT SIDE */}
                 <div className="flex items-center gap-2">
@@ -264,7 +211,7 @@ function ProblemsPage() {
             </Link>
             ))
           ) : (
-            <div className="bg-white shadow-sm border border-black/5 rounded-lg p-8 text-center">
+            <div className="ui-card p-8 text-center">
               <p className="text-black/50 font-light">
                 No problems found matching your filters. Try adjusting your search or difficulty level.
               </p>
@@ -273,8 +220,8 @@ function ProblemsPage() {
         </div>
 
         {/* STATS FOOTER */}
-        <div className="mt-12 bg-white shadow-sm border border-black/10 rounded-lg p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="ui-card mt-8 p-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="text-center">
               <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Showing Problems</div>
               <div className="text-4xl font-serif font-light text-[#451a21] mb-1">{filteredProblems.length}</div>
@@ -295,8 +242,7 @@ function ProblemsPage() {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+    </PageLayout>
   );
 }
 export default ProblemsPage;

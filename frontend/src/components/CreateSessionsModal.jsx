@@ -67,7 +67,7 @@ function CreateSessionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/20" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-lg p-8 relative max-w-2xl w-full mx-4" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-lg shadow-lg p-6 sm:p-8 relative max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <button
           className="absolute top-4 right-4 p-1 hover:bg-gray-200 rounded-lg transition-colors"
           onClick={onClose}
@@ -76,7 +76,7 @@ function CreateSessionModal({
           ✕
         </button>
 
-        <h3 className="font-bold text-2xl mb-6">Create New Session</h3>
+        <h3 className="text-2xl font-light text-primary mb-6">Create New Session</h3>
 
         <div className="flex gap-4 border-b border-gray-200 mb-6">
           <button
@@ -104,7 +104,7 @@ function CreateSessionModal({
               </label>
 
               <select
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="ui-input"
                 value={roomConfig.problem}
                 onChange={(e) => {
                   const selectedProblem = problems.find((p) => p.title === e.target.value);
@@ -132,7 +132,7 @@ function CreateSessionModal({
                   <label className="block text-sm font-semibold text-neutral">Topic / Concept</label>
                   <input
                     type="text"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                    className="ui-input"
                     placeholder="e.g. Dynamic Programming, Graphs..."
                     value={customTopic}
                     onChange={(e) => setCustomTopic(e.target.value)}
@@ -141,7 +141,7 @@ function CreateSessionModal({
                 <div className="space-y-2">
                   <label className="block text-sm font-semibold text-neutral">Difficulty</label>
                   <select
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                    className="ui-input"
                     value={customDifficulty}
                     onChange={(e) => setCustomDifficulty(e.target.value)}
                   >
@@ -153,7 +153,7 @@ function CreateSessionModal({
               </div>
 
               <button
-                className="w-full py-2 bg-neutral text-white rounded-lg text-sm font-medium hover:bg-neutral/90 transition flex items-center justify-center gap-2 disabled:opacity-50"
+                className="ui-btn ui-btn-gold w-full"
                 onClick={handleGenerate}
                 disabled={generateMutation.isPending || !customTopic}
               >
@@ -194,8 +194,8 @@ function CreateSessionModal({
 
           {/* ROOM SUMMARY */}
           {roomConfig.problem && (
-            <div className="border border-green-200 bg-green-50 rounded-lg p-4 mt-6">
-              <Code2Icon className="size-5 text-green-600 mb-2" />
+            <div className="border border-secondary/30 bg-secondary/10 rounded-lg p-4 mt-6">
+              <Code2Icon className="size-5 text-primary mb-2" />
               <div>
                 <p className="font-semibold">Room Summary:</p>
                 <p>
@@ -210,12 +210,12 @@ function CreateSessionModal({
         </div>
 
         <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100">
-          <button className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium" onClick={onClose}>
+          <button className="ui-btn ui-btn-outline" onClick={onClose}>
             Cancel
           </button>
 
           <button
-            className="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="ui-btn ui-btn-primary"
             onClick={onCreateRoom}
             disabled={isCreating || !roomConfig.problem || saveProblemMutation.isPending}
           >

@@ -1,28 +1,29 @@
-import { Code2, Clock, Users, Trophy, Loader } from "lucide-react";
+import { Code2, Clock, Users, Trophy } from "lucide-react";
 import { getDifficultyBadgeClass } from "../lib/utils";
 import { formatDistanceToNow } from "date-fns";
+import Spinner from "./Spinner";
 
 function RecentSessions({ sessions, isLoading }) {
   return (
-    <div className="bg-white border border-black/10 rounded-lg shadow-sm mt-8">
+    <div className="ui-card mt-6">
       <div className="p-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-[#451a21] rounded-full">
+          <div className="size-10 bg-primary rounded-full flex items-center justify-center">
             <Clock className="w-5 h-5 text-white" />
           </div>
-          <h2 className="text-2xl font-serif font-light text-[#451a21]">Your Past Sessions</h2>
+          <h2 className="ui-card-title">Your Past Sessions</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {isLoading ? (
             <div className="col-span-full flex items-center justify-center py-20">
-              <div className="size-12 border-4 border-[#451a21]/20 border-t-[#451a21] rounded-full animate-spin"></div>
+              <Spinner />
             </div>
           ) : sessions.length > 0 ? (
             sessions.map((session) => (
               <div
                 key={session._id}
-                className="bg-[#f5f5f0] border border-black/10 hover:border-[#451a21]/30 transition-all shadow-sm hover:shadow-md rounded-lg relative p-5"
+                className="bg-cream border border-black/5 rounded-lg relative p-5"
               >
                 {session.status === "active" && (
                   <div className="absolute top-3 right-3">
@@ -41,11 +42,7 @@ function RecentSessions({ sessions, isLoading }) {
                     <div className="flex-1 min-w-0">
                       <h3 className="font-serif font-medium text-base mb-1 truncate text-[#451a21]">{session.problem}</h3>
                       <span
-                        className={`px-2 py-1 text-[9px] font-bold tracking-wider uppercase rounded ${
-                          session.difficulty?.toLowerCase() === 'easy' ? 'bg-[#22c55e] text-white' :
-                          session.difficulty?.toLowerCase() === 'medium' ? 'bg-[#eab308] text-white' :
-                          'bg-[#ef4444] text-white'
-                        }`}
+                        className={`px-2 py-1 text-[10px] font-bold tracking-wider uppercase rounded ${getDifficultyBadgeClass(session.difficulty)}`}
                       >
                         {session.difficulty}
                       </span>

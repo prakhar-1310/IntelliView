@@ -1,4 +1,4 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 function CodeFolioProblems({ stats }) {
   const easy = stats.easy || 0;
@@ -28,8 +28,8 @@ function CodeFolioProblems({ stats }) {
   ];
 
   return (
-    <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-300">
-      <h2 className="text-xl font-bold text-neutral mb-2">Problems Solved</h2>
+    <div className="ui-card p-6">
+      <h2 className="ui-card-title mb-1">Problems Solved</h2>
       <p className="text-sm text-neutral/60 mb-4">DSA</p>
 
       <div className="flex flex-col items-center">
@@ -44,6 +44,7 @@ function CodeFolioProblems({ stats }) {
                 outerRadius={75}
                 paddingAngle={2}
                 dataKey="value"
+                isAnimationActive={false}
               >
                 {problemsData.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.color} />
@@ -53,7 +54,7 @@ function CodeFolioProblems({ stats }) {
           </ResponsiveContainer>
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
-              <p className="text-4xl font-bold text-neutral">
+              <p className="ui-stat">
                 {totalSolved}
               </p>
             </div>

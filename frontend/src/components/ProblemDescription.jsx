@@ -3,6 +3,7 @@ import { useState, useRef } from "react";
 import { getHintFromGrok } from "../lib/grok";
 import Popover from "./Popover";
 import { fetchYoutubeVideo } from "../api/youtube";
+import Spinner from "./Spinner";
 function ProblemDescription({ problem, currentProblemId, onProblemChange, allProblems, isAccepted }) {
   // Video popover
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -69,13 +70,13 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
     setHintLoading(false);
   };
   return (
-    <div className="h-full overflow-y-auto bg-gray-50">
+    <div className="h-full overflow-y-auto bg-cream">
       {/* HEADER SECTION */}
-      <div className="p-6 bg-white border-b border-gray-300">
-        <div className="flex items-start justify-between mb-3">
+      <div className="p-6 bg-white border-b border-black/10">
+        <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
           <div className="flex items-center gap-3">
             <span className="px-3 py-1.5 bg-primary text-white rounded-full font-semibold text-sm">#{problem.sequenceNumber || problem.id}</span>
-            <h1 className="text-3xl font-bold text-gray-900">{problem.title}</h1>
+            <h1 className="text-2xl font-light text-primary">{problem.title}</h1>
           </div>
           <div className="flex items-center gap-2">
             {isAccepted && (
@@ -84,16 +85,9 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
               </span>
             )}
             <span className={`px-3 py-1.5 rounded-full font-semibold text-sm ${getDifficultyBadgeClass(problem.difficulty)}`}>{problem.difficulty}</span>
-            <a
-              href={`https://www.youtube.com/results?search_query=${encodeURIComponent(problem.title + ' programming tutorial')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Search YouTube for help"
-              className="ml-2 flex items-center"
-            >
               <button
                 ref={videoBtnRef}
-                className="w-8 h-8 flex items-center justify-center bg-green-500 text-white rounded-full hover:bg-green-600 transition-colors"
+                className="w-8 h-8 flex items-center justify-center bg-secondary text-white rounded-full hover:bg-secondary/80 transition-colors"
                 onClick={handleVideoClick}
                 title="Show YouTube help video"
               >
@@ -106,7 +100,7 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
               <Popover open={popoverOpen} anchorRef={videoBtnRef} onClose={() => setPopoverOpen(false)}>
                 <div className="flex flex-col items-center gap-2">
                   <h3 className="text-base font-bold">YouTube Video</h3>
-                  {loading && <span className="loading loading-spinner loading-md"></span>}
+                  {loading && <Spinner className="size-6" />}
                   {error && <span className="text-error">{error}</span>}
                   {videoUrl && (
                     <>
@@ -126,20 +120,19 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
                   )}
                 </div>
               </Popover>
-            </a>
             {/* Hint button right of video button */}
             <button
               ref={hintBtnRef}
-              className="w-8 h-8 flex items-center justify-center bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors ml-2"
+              className="w-8 h-8 flex items-center justify-center bg-primary text-white rounded-full hover:bg-primary/85 transition-colors"
               onClick={handleHintClick}
               title="Show a hint for this problem"
             >
               <span role="img" aria-label="Hint">💡</span>
             </button>
             <Popover open={hintPopoverOpen} anchorRef={hintBtnRef} onClose={() => setHintPopoverOpen(false)}>
-              <div className="flex flex-col gap-2 w-full min-w-[300px]">
+              <div className="flex flex-col gap-2 w-full">
                 <h3 className="text-base font-bold">Hints</h3>
-                {hintLoading && <span className="loading loading-spinner loading-md"></span>}
+                {hintLoading && <Spinner className="size-6" />}
                 {hintError && <span className="text-error">{hintError}</span>}
                 {!hintLoading && !hintError && hints.length > 0 && (
                   <div className="flex flex-col w-full">
@@ -166,18 +159,12 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
             </Popover>
           </div>
         </div>
-        <span className={`px-3 py-1.5 rounded-full text-[9px] font-bold tracking-wider uppercase text-white inline-block ${
-          problem.difficulty?.toLowerCase() === 'easy' ? 'bg-[#22c55e]' :
-          problem.difficulty?.toLowerCase() === 'medium' ? 'bg-[#eab308]' :
-          'bg-[#ef4444]'
-        }`}>
-          {problem.category}
-        </span>
+        <span className="ui-tag">{problem.category}</span>
 
         {/* Problem selector */}
         <div className="mt-4">
           <select
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="ui-input"
             value={currentProblemId}
             onChange={(e) => onProblemChange(e.target.value)}
           >
@@ -192,8 +179,8 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
 
       <div className="p-6 space-y-6">
         {/* PROBLEM DESC */}
-        <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-300">
-          <h2 className="text-xl font-bold text-gray-900">Description</h2>
+        <div className="ui-card p-5">
+          <h2 className="ui-card-title mb-4">Description</h2>
 
           <div className="space-y-3 text-base leading-relaxed">
             <p className="text-gray-900/90">{problem.description.text}</p>
@@ -207,8 +194,8 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
         </div>
 
         {/* EXAMPLES SECTION */}
-        <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-300">
-          <h2 className="text-xl font-bold mb-4 text-gray-900">Examples</h2>
+        <div className="ui-card p-5">
+          <h2 className="ui-card-title mb-4">Examples</h2>
           <div className="space-y-4">
             {problem.examples.map((example, idx) => (
               <div key={idx}>
@@ -216,7 +203,7 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
                   <span className="px-2 py-1 text-xs bg-gray-200 text-gray-900 rounded-full">{idx + 1}</span>
                   <p className="font-semibold text-gray-900">Example {idx + 1}</p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-1.5">
+                <div className="bg-cream border border-black/5 rounded-lg p-4 font-mono overflow-x-auto text-sm space-y-1.5">
                   <div className="flex gap-2">
                     <span className="text-primary font-bold min-w-[70px]">Input:</span>
                     <span>{example.input}</span>
@@ -239,8 +226,8 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
         </div>
 
         {/* CONSTRAINTS */}
-        <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-300">
-          <h2 className="text-xl font-bold mb-4 text-gray-900">Constraints</h2>
+        <div className="ui-card p-5">
+          <h2 className="ui-card-title mb-4">Constraints</h2>
           <ul className="space-y-2 text-gray-900/90">
             {problem.constraints.map((constraint, idx) => (
               <li key={idx} className="flex gap-2">

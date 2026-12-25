@@ -18,7 +18,7 @@ function CodeEditorPanel({
 
   return (
     <div className="h-full bg-gray-200 flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-300 relative">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white border-b border-black/10 relative">
         <div className="flex items-center gap-3">
           <img
             src={LANGUAGE_CONFIG[selectedLanguage].icon}
@@ -50,15 +50,17 @@ function CodeEditorPanel({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            ref={debugBtnRef}
-            className="px-3 py-1.5 bg-gray-100 border border-gray-300 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={isRunning}
-            onClick={onDebugCode}
-          >
-            <BugIcon className="size-4" />
-            Debug
-          </button>
+          {onDebugCode && (
+            <button
+              ref={debugBtnRef}
+              className="px-3 py-1.5 bg-gray-100 border border-gray-300 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isRunning}
+              onClick={onDebugCode}
+            >
+              <BugIcon className="size-4" />
+              Debug
+            </button>
+          )}
           <button className="px-3 py-1.5 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled={isRunning || readOnly} onClick={onRunCode}>
             {isRunning ? (
               <>

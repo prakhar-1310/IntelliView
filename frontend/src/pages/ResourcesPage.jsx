@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import Navbar from "../components/Navbar";
-import { ExternalLinkIcon, BookOpenIcon, UserIcon, CalendarIcon } from "lucide-react";
+import PageLayout from "../components/PageLayout";
+import Spinner from "../components/Spinner";
+import { ExternalLinkIcon, BookOpenIcon, LibraryIcon, UserIcon, CalendarIcon } from "lucide-react";
 
 function ResourcesPage() {
   const [resources, setResources] = useState([]);
@@ -99,7 +100,7 @@ function ResourcesPage() {
       href={resource.link}
       target="_blank"
       rel="noopener noreferrer"
-      className="block bg-white shadow-sm hover:shadow-md transition-all border border-black/10 hover:border-[#451a21]/30 overflow-hidden rounded-lg"
+      className="ui-card flex flex-col overflow-hidden hover:border-primary/30 hover:shadow-md transition-all"
     >
       {resource.coverImage && (
         <div className="h-40 overflow-hidden bg-black/5">
@@ -110,8 +111,8 @@ function ResourcesPage() {
           />
         </div>
       )}
-      <div className="p-6">
-        <h2 className="text-lg font-serif font-medium text-[#451a21] line-clamp-2 mb-3">{resource.title}</h2>
+      <div className="p-6 flex flex-col flex-1">
+        <h2 className="text-lg font-normal text-primary line-clamp-2 mb-3">{resource.title}</h2>
         
         <p className="text-sm text-black/60 font-light line-clamp-2 mb-4">
           {resource.description}
@@ -135,45 +136,38 @@ function ResourcesPage() {
         {resource.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-3 mb-4">
             {resource.tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="px-2 py-1 bg-[#d4af37]/20 text-[#451a21] text-[9px] font-bold tracking-wider uppercase rounded">
+              <span key={tag} className="ui-tag">
                 {tag}
               </span>
             ))}
           </div>
         )}
 
-        <div className="flex justify-end mt-4">
-          <button className="px-4 py-2 bg-[#451a21] hover:bg-[#d4af37] text-white text-[10px] font-bold tracking-wider uppercase transition-all rounded flex items-center gap-2">
+        <div className="flex justify-end mt-auto pt-4">
+          <span className="ui-btn ui-btn-primary">
             Read More
             <ExternalLinkIcon className="size-4" />
-          </button>
+          </span>
         </div>
       </div>
     </a>
   );
 
   return (
-    <div className="min-h-screen bg-[#fdfcfb]">
-      <Navbar />
-
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        {/* HEADER */}
-        <div className="mb-12 border-b border-black/5 pb-8">
-          <h1 className="text-5xl font-serif font-light text-[#451a21] tracking-tight mb-2">Coding Resources</h1>
-          <p className="text-lg text-black/60 font-light">
-            Discover free tutorials, articles, and learning materials to level up your coding skills
-          </p>
-        </div>
-
+    <PageLayout
+      icon={<LibraryIcon className="size-6" />}
+      title="Coding Resources"
+      subtitle="Free tutorials, articles and learning materials to level up your coding skills"
+    >
         {/* SEARCH SECTION */}
-        <div className="mb-8 bg-white rounded-lg p-6 shadow-sm border border-black/10">
-          <label className="block text-[10px] font-bold tracking-wider uppercase mb-2 text-[#451a21]">
+        <div className="ui-card mb-8 p-6">
+          <label className="ui-label mb-2">
             Search Resources
           </label>
           <input
             type="text"
             placeholder="Search by title, topic, or tag..."
-            className="w-full px-4 py-2 border border-black/10 rounded focus:outline-none focus:border-[#451a21] transition-all"
+            className="ui-input"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -182,10 +176,7 @@ function ResourcesPage() {
         {/* RESOURCES GRID */}
         {loading ? (
           <div className="flex items-center justify-center min-h-96">
-            <div className="text-center">
-              <div className="size-16 border-4 border-[#451a21]/20 border-t-[#451a21] rounded-full animate-spin mb-4"></div>
-              <p className="text-black/60 font-light">Fetching resources...</p>
-            </div>
+            <Spinner label="Fetching resources..." />
           </div>
         ) : filteredResources.length > 0 ? (
           <>
@@ -197,11 +188,11 @@ function ResourcesPage() {
 
             {/* PAGINATION */}
             {totalPages > 1 && (
-              <div className="flex justify-center items-center gap-2 mt-12">
+              <div className="flex flex-wrap justify-center items-center gap-2 mt-8">
                 <button
                   onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 bg-white border border-black/20 hover:border-[#451a21]/30 text-[10px] font-bold tracking-wider uppercase transition-all rounded disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="ui-btn ui-btn-outline px-4 py-2"
                 >
                   Previous
                 </button>
@@ -211,10 +202,10 @@ function ResourcesPage() {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-2 text-[10px] font-bold tracking-wider uppercase transition-all rounded ${
+                      className={`ui-btn px-3 py-2 ${
                         currentPage === page 
-                          ? "bg-[#451a21] text-white" 
-                          : "bg-white border border-black/20 hover:border-[#451a21]/30 text-black/70"
+                          ? "ui-btn-primary"
+                          : "ui-btn-outline"
                       }`}
                     >
                       {page}
@@ -225,7 +216,7 @@ function ResourcesPage() {
                 <button
                   onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  className="px-4 py-2 bg-white border border-black/20 hover:border-[#451a21]/30 text-[10px] font-bold tracking-wider uppercase transition-all rounded disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="ui-btn ui-btn-outline px-4 py-2"
                 >
                   Next
                 </button>
@@ -233,20 +224,19 @@ function ResourcesPage() {
             )}
           </>
         ) : (
-          <div className="bg-white shadow-sm border border-black/5 rounded-lg p-8 text-center">
+          <div className="ui-card p-8 text-center">
             <p className="text-black/50 font-light mb-4">
               No resources found. Try adjusting your search query.
             </p>
             <button
               onClick={() => setSearchQuery("")}
-              className="px-6 py-2 bg-[#451a21] hover:bg-[#d4af37] text-white text-[10px] font-bold tracking-wider uppercase transition-all rounded"
+              className="ui-btn ui-btn-primary"
             >
               Clear Search
             </button>
           </div>
         )}
-      </div>
-    </div>
+    </PageLayout>
   );
 }
 

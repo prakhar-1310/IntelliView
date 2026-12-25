@@ -8,10 +8,11 @@ import { problemApi } from "../api/problems";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ProblemDescription from "../components/ProblemDescription";
 import Popover from "../components/Popover";
-import { getHintFromGrok } from "../lib/grok";
+import Spinner from "../components/Spinner";
 import { getMistakesAndCorrectionFromGrok } from "../lib/grok";
 import OutputPanel from "../components/OutputPanel";
 import CodeEditorPanel from "../components/CodeEditorPanel";
+import { useIsCompact } from "../hooks/useIsCompact";
 import { executeCode } from "../lib/executor";
 import { normalizeOutput } from "../lib/utils";
 
@@ -19,6 +20,7 @@ import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
 
 function ProblemPage() {
+  const isCompact = useIsCompact();
   // Debug popover state
   const [debugPopoverOpen, setDebugPopoverOpen] = useState(false);
   const [debugPopoverContent, setDebugPopoverContent] = useState("");
@@ -44,35 +46,6 @@ function ProblemPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Hint state (must be inside component)
-  const [hintPopoverOpen, setHintPopoverOpen] = useState(false);
-  const [hintLoading, setHintLoading] = useState(false);
-  const [hint, setHint] = useState("");
-  const [hintError, setHintError] = useState("");
-  const hintBtnRef = useRef();
-
-  // Handle hint button click
-  const handleHintClick = async (e) => {
-    e.preventDefault();
-    if (hintPopoverOpen) {
-      setHintPopoverOpen(false);
-      return;
-    }
-    setHintPopoverOpen(true);
-    setHintLoading(true);
-    setHintError("");
-    setHint("");
-    try {
-      const desc = currentProblem?.description?.text || "";
-      if (!desc) throw new Error("No description available");
-      const result = await getHintFromGrok(desc);
-      setHint(result);
-    } catch (err) {
-      setHintError("Failed to fetch hint.");
-    }
-    setHintLoading(false);
-  };
-
   const [currentProblem, setCurrentProblem] = useState(null);
   const [allProblems, setAllProblems] = useState([]);
   const [selectedLanguage, setSelectedLanguage] = useState("python");
@@ -83,7 +56,7 @@ function ProblemPage() {
   const loadedProblemIdRef = useRef(null);
 
   // Fetch problems from database
-  const { data: dbProblems } = useQuery({
+  const { data: dbProblems, isLoading: isLoadingProblems } = useQuery({
     queryKey: ["problems"],
     queryFn: problemApi.getProblems,
   });
@@ -180,19 +153,27 @@ function ProblemPage() {
   };
 
   return (
-    <div className="h-screen bg-white flex flex-col">
+    <div className="h-screen bg-cream flex flex-col">
       <Navbar />
 
       {!currentProblem ? (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <h2 className="text-2xl font-bold mb-2">Problem not found</h2>
-            <p className="text-gray-900/60">The problem you're looking for doesn't exist.</p>
+            {isLoadingProblems ? (
+              <Spinner label="Loading problem..." />
+            ) : (
+              <>
+                <h2 className="text-2xl font-light text-primary mb-2">Problem not found</h2>
+                <p className="text-black/60">The problem you're looking for doesn't exist.</p>
+              </>
+            )}
           </div>
         </div>
       ) : (
-        <div className="flex-1 overflow-hidden">
-        <PanelGroup direction="horizontal">
+        /* on small screens the panels stack and the page scrolls */
+        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+        <div className="h-[150vh] lg:h-full">
+        <PanelGroup direction={isCompact ? "vertical" : "horizontal"}>
           {/* left panel- problem desc */}
           <Panel defaultSize={40} minSize={30}>
             <div className="relative h-full">
@@ -207,7 +188,7 @@ function ProblemPage() {
             </div>
           </Panel>
 
-          <PanelResizeHandle className="w-2 bg-gray-200 hover:bg-primary transition-colors cursor-col-resize" />
+          <PanelResizeHandle className={`bg-gray-200 hover:bg-primary transition-colors ${isCompact ? "h-2" : "w-2"}`} />
 
           {/* right panel- code editor & output */}
           <Panel defaultSize={60} minSize={30}>
@@ -243,6 +224,7 @@ function ProblemPage() {
             </PanelGroup>
           </Panel>
         </PanelGroup>
+        </div>
         </div>
       )}
     </div>

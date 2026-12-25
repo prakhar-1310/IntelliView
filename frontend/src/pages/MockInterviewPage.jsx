@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { useUser } from "@clerk/clerk-react";
 import Navbar from "../components/Navbar";
+import { PageHeader } from "../components/PageLayout";
 import { interviewApi } from "../api/interview";
 import toast from "react-hot-toast";
 import {
@@ -273,6 +274,7 @@ function MockInterviewPage() {
   const videoStreamRef = useRef(null);
   const recordedChunksRef = useRef([]);
   const [videoUrl, setVideoUrl] = useState(null);
+  const [isCameraOn, setIsCameraOn] = useState(false);
 
   // Frame Capture for AI Visual Analysis
   const framesRef = useRef([]);
@@ -309,6 +311,7 @@ function MockInterviewPage() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       videoStreamRef.current = stream;
+      setIsCameraOn(true);
       if (liveVideoRef.current) {
         liveVideoRef.current.srcObject = stream;
       }
@@ -343,6 +346,7 @@ function MockInterviewPage() {
     if (videoStreamRef.current) {
       videoStreamRef.current.getTracks().forEach((track) => track.stop());
       videoStreamRef.current = null;
+      setIsCameraOn(false);
     }
   };
 
@@ -642,51 +646,26 @@ function MockInterviewPage() {
 
   // ═══════════════════════════════════════════════════════════════════════════
   return (
-    <div className="h-screen flex flex-col bg-[#fdfcfb] overflow-hidden text-black">
+    <div className="h-screen flex flex-col bg-cream overflow-hidden text-black">
       {(stage === "setup" || stage === "report") && <Navbar />}
       <div className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col">
 
       {/* ── SETUP STAGE ─────────────────────────────────────────────────────── */}
       {stage === "setup" && (
         <>
-          {/* Header — matches WelcomeSection style */}
-          <div className="relative overflow-hidden border-b border-black/5 shrink-0">
-            <div className="max-w-7xl mx-auto px-6 py-12">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="size-12 bg-[#451a21] rounded-full flex items-center justify-center shadow-lg">
-                      <BrainCircuitIcon className="size-6 text-white" />
-                    </div>
-                    <h1 className="text-5xl font-serif font-light text-[#451a21] tracking-tight">
-                      AI Mock <span className="font-medium">Interview</span>
-                    </h1>
-                  </div>
-                  <p className="text-lg text-black/50 ml-16 font-light">
-                    AI-generated questions · Voice or text answers · Instant detailed report
-                  </p>
-                </div>
-                {selectedTopic && (
-                  <div className="hidden lg:flex items-center gap-3 px-5 py-3 bg-white border border-[#451a21]/10 shadow-sm">
-                    <span className="text-2xl">{topicObj?.icon}</span>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-widest uppercase text-black/30 mb-0.5">Selected</p>
-                      <p className="text-[#451a21] font-semibold text-sm">{topicObj?.label}</p>
-                      <p className="text-black/40 text-xs">{difficulty} · {questionCount} Questions</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <PageHeader
+            icon={<BrainCircuitIcon className="size-6" />}
+            title="AI Mock Interview"
+            subtitle="AI-generated questions · Voice or text answers · Instant detailed report"
+          />
 
           {/* Main content — matches dashboard container */}
-          <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="page-container py-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
               {/* LEFT: Topic Selection (2 cols) */}
               <div className="lg:col-span-2">
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-6">
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6">
                   <div className="flex items-center gap-3 mb-5">
                     <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center text-xs font-black text-white">1</div>
                     <h2 className="text-xl font-serif font-light text-[#451a21]">Choose a Topic</h2>
@@ -768,7 +747,7 @@ function MockInterviewPage() {
                 </div>
 
                 {/* Past Interviews */}
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-6 mt-6">
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6 mt-6">
                   <div className="flex items-center gap-3 mb-5">
                     <div className="size-8 bg-[#d4af37] rounded-full flex items-center justify-center">
                       <TrophyIcon className="size-4 text-white" />
@@ -820,7 +799,7 @@ function MockInterviewPage() {
               <div className="lg:col-span-1 flex flex-col gap-5">
 
                 {/* Difficulty */}
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-6">
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center text-xs font-black text-white">2</div>
                     <h2 className="text-xl font-serif font-light text-[#451a21]">Difficulty</h2>
@@ -853,7 +832,7 @@ function MockInterviewPage() {
                 </div>
 
                 {/* Question Count */}
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-6">
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center text-xs font-black text-white">3</div>
                     <h2 className="text-xl font-serif font-light text-[#451a21]">Questions</h2>
@@ -879,7 +858,7 @@ function MockInterviewPage() {
                 </div>
 
                 {/* Summary */}
-                <div className="bg-white border border-[#d4af37]/20 shadow-sm p-5">
+                <div className="bg-white border border-[#d4af37]/20 rounded-lg shadow-sm p-5">
                   <div className="flex items-center gap-2 mb-4">
                     <div className="size-6 bg-[#d4af37]/15 rounded-full flex items-center justify-center">
                       <SparklesIcon className="size-3.5 text-[#d4af37]" />
@@ -930,7 +909,7 @@ function MockInterviewPage() {
 
       {/* ── LOADING STAGE ─────────────────────────────────────────────────────── */}
       {stage === "loading" && (
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="page-container">
           <div className="flex flex-col items-center justify-center min-h-[70vh] gap-8">
             <div className="relative">
               <div className="size-24 bg-[#451a21] rounded-full flex items-center justify-center shadow-2xl">
@@ -958,10 +937,10 @@ function MockInterviewPage() {
       {/* ── INTERVIEW STAGE ───────────────────────────────────────────────────── */}
       {/* ── INTERVIEW STAGE ───────────────────────────────────────────────────── */}
       {stage === "interview" && currentQuestion && (
-        <div className="flex flex-col flex-1 overflow-hidden bg-[#fdfcfb]">
+        <div className="flex flex-col flex-1 lg:overflow-hidden bg-cream">
           {/* Progress header */}
-          <div className="border-b border-black/5 bg-white px-6 py-4 shrink-0 shadow-sm z-10">
-            <div className="max-w-7xl mx-auto">
+          <div className="border-b border-black/5 bg-white py-4 shrink-0 shadow-sm z-10">
+            <div className="page-container">
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2">
@@ -1000,14 +979,14 @@ function MockInterviewPage() {
           </div>
 
           {/* Split panel */}
-          <div className="max-w-7xl w-full mx-auto px-6 py-6 flex-1 flex flex-col min-h-0">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-0">
+          <div className="page-container py-6 lg:flex-1 flex flex-col lg:min-h-0">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:flex-1 lg:min-h-0">
 
               {/* LEFT: Question Column */}
-              <div className="flex flex-col gap-5 overflow-y-auto pr-2 pb-4 scrollbar-thin">
+              <div className="flex flex-col gap-5 lg:overflow-y-auto lg:pr-2 lg:pb-4 scrollbar-thin">
                 {/* AI avatar row */}
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-6 flex items-center gap-5 shrink-0">
-                  <div className={`relative size-16 rounded-full flex items-center justify-center shadow-md transition-all ${
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6 flex items-center gap-5 shrink-0">
+                  <div className={`relative size-16 shrink-0 rounded-full flex items-center justify-center shadow-md transition-all ${
                     isSpeaking ? "bg-gradient-to-br from-[#451a21] to-[#6b2d3e] shadow-[#451a21]/30 shadow-lg scale-105" : "bg-[#451a21]"
                   }`}>
                     <BrainCircuitIcon className="size-8 text-white" />
@@ -1033,7 +1012,7 @@ function MockInterviewPage() {
                 </div>
 
                 {/* Question card */}
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-8 flex-1 flex flex-col">
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-8 flex-1 flex flex-col">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="shrink-0 size-10 bg-[#451a21]/5 text-[#451a21] rounded flex items-center justify-center">
                       <ClipboardListIcon className="size-5" />
@@ -1065,10 +1044,10 @@ function MockInterviewPage() {
               </div>
 
               {/* RIGHT: Answer Column */}
-              <div className="flex flex-col gap-4 overflow-y-auto pb-4 scrollbar-thin">
+              <div className="flex flex-col gap-4 lg:overflow-y-auto pb-4 scrollbar-thin">
                 
                 {/* Combined Answer & Camera card */}
-                <div className="bg-white border border-[#451a21]/10 shadow-sm p-6 flex-1 flex flex-col min-h-0">
+                <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6 flex-1 flex flex-col lg:min-h-0">
                   <div className="flex items-start justify-between mb-5 gap-4">
                     {/* Left: Title & Mic */}
                     <div className="flex flex-col gap-4">
@@ -1095,7 +1074,7 @@ function MockInterviewPage() {
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <div className="flex items-center justify-between w-full px-1">
                         <span className="text-[9px] font-bold tracking-widest uppercase text-[#451a21]/50">Camera</span>
-                        {videoStreamRef.current && (
+                        {isCameraOn && (
                           <div className="flex items-center gap-1.5">
                             <div className="size-1.5 bg-red-500 rounded-full animate-pulse" />
                             <span className="text-[9px] font-bold tracking-wider uppercase text-red-500">Rec</span>
@@ -1109,7 +1088,7 @@ function MockInterviewPage() {
                           muted
                           className="w-full h-full object-cover transform -scale-x-100"
                         />
-                        {!videoStreamRef.current && (
+                        {!isCameraOn && (
                           <div className="absolute inset-0 flex items-center justify-center text-black/30 text-[9px] uppercase tracking-wider font-bold">
                             Starting…
                           </div>
@@ -1189,7 +1168,7 @@ function MockInterviewPage() {
 
       {/* ── EVALUATING STAGE ──────────────────────────────────────────────────── */}
       {stage === "evaluating" && (
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="page-container">
           <div className="flex flex-col items-center justify-center min-h-[70vh] gap-8">
             <div className="relative">
               <div className="size-24 bg-[#451a21] rounded-full flex items-center justify-center shadow-2xl">
@@ -1215,7 +1194,7 @@ function MockInterviewPage() {
 
       {/* ── EVALUATION FAILED STAGE ───────────────────────────────────────────── */}
       {stage === "evaluation-failed" && (
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="page-container">
           <div className="flex flex-col items-center justify-center min-h-[70vh] gap-6 text-center">
             <AlertCircleIcon className="size-16 text-[#d63031]" />
             <div>
@@ -1244,56 +1223,33 @@ function MockInterviewPage() {
       {/* ── REPORT STAGE ──────────────────────────────────────────────────────── */}
       {stage === "report" && report && (
         <>
-          {/* Report header — WelcomeSection style */}
-          <div className="border-b border-black/5 shrink-0">
-            <div className="max-w-7xl mx-auto px-6 py-10">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-4 mb-3">
-                    <div className="size-12 bg-[#451a21] rounded-full flex items-center justify-center shadow-lg">
-                      <TrophyIcon className="size-6 text-white" />
-                    </div>
-                    <h1 className="text-5xl font-serif font-light text-[#451a21] tracking-tight">
-                      Performance <span className="font-medium">Report</span>
-                    </h1>
-                  </div>
-                  <p className="text-black/50 ml-16 font-light">
-                    {topicObj?.icon} {topicObj?.label} · {difficulty} · {questions.length} Questions
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    onClick={handleReset}
-                    className="group flex items-center gap-3 px-8 py-4 bg-[#d4af37] text-white font-bold text-[10px] tracking-wider uppercase hover:bg-[#451a21] transition-all duration-300 shadow-lg"
-                  >
-                    <RefreshCcwIcon className="size-4" />
-                    New Interview
-                    <ArrowRightIcon className="size-4 group-hover:translate-x-1 transition-transform" />
-                  </button>
-                  <button
-                    onClick={() => navigate("/dashboard")}
-                    className="flex items-center gap-3 px-8 py-4 bg-[#451a21] text-white font-bold text-[10px] tracking-wider uppercase hover:bg-[#d4af37] transition-all duration-300 shadow-lg"
-                  >
-                    <HomeIcon className="size-4" />
-                    Dashboard
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <PageHeader
+            icon={<TrophyIcon className="size-6" />}
+            title="Performance Report"
+            subtitle={`${topicObj?.icon ?? ""} ${topicObj?.label ?? ""} · ${difficulty} · ${questions.length} ${questions.length === 1 ? "Question" : "Questions"}`}
+          >
+            <button onClick={handleReset} className="ui-btn ui-btn-gold">
+              <RefreshCcwIcon className="size-4" />
+              New Interview
+            </button>
+            <button onClick={() => navigate("/dashboard")} className="ui-btn ui-btn-primary">
+              <HomeIcon className="size-4" />
+              Dashboard
+            </button>
+          </PageHeader>
 
-          <div className="max-w-7xl mx-auto px-6 pb-16 py-6">
+          <div className="page-container pt-8 pb-16">
 
             {/* Top row: Score + Grade + Summary */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
               {/* Score */}
-              <div className="bg-white border border-[#451a21]/10 shadow-sm p-7 flex flex-col items-center gap-4">
+              <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-7 flex flex-col items-center gap-4">
                 <ScoreRing score={report.overallScore} size={140} />
                 <p className="text-xs font-bold tracking-widest uppercase text-black/30">Overall Score</p>
               </div>
 
               {/* Grade */}
-              <div className="bg-white border shadow-sm p-7 flex flex-col items-center justify-center gap-3"
+              <div className="bg-white border rounded-lg shadow-sm p-7 flex flex-col items-center justify-center gap-3"
                 style={{ borderColor: `${gradeMeta.color}30` }}>
                 <div className="text-8xl font-serif font-black leading-none" style={{ color: gradeMeta.color }}>
                   {report.grade}
@@ -1309,7 +1265,7 @@ function MockInterviewPage() {
               </div>
 
               {/* Summary */}
-              <div className="bg-white border border-[#451a21]/10 shadow-sm p-7">
+              <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-7">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center">
                     <BarChart2Icon className="size-4 text-white" />
@@ -1322,7 +1278,7 @@ function MockInterviewPage() {
 
             {/* Strengths + Improvements */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-              <div className="bg-white border border-[#00b894]/15 shadow-sm p-6">
+              <div className="bg-white border border-[#00b894]/15 rounded-lg shadow-sm p-6">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="size-8 bg-[#00b894] rounded-full flex items-center justify-center">
                     <CheckCircleIcon className="size-4 text-white" />
@@ -1339,7 +1295,7 @@ function MockInterviewPage() {
                 </ul>
               </div>
 
-              <div className="bg-white border border-[#d4af37]/15 shadow-sm p-6">
+              <div className="bg-white border border-[#d4af37]/15 rounded-lg shadow-sm p-6">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="size-8 bg-[#d4af37] rounded-full flex items-center justify-center">
                     <AlertCircleIcon className="size-4 text-white" />
@@ -1359,7 +1315,7 @@ function MockInterviewPage() {
 
             {/* Video Recording Section */}
             {videoUrl && (
-              <div className="bg-white border border-[#451a21]/10 shadow-sm p-6 mb-8 flex flex-col gap-5">
+              <div className="bg-white border border-[#451a21]/10 rounded-lg shadow-sm p-6 mb-8 flex flex-col gap-5">
                 <div className="flex items-center gap-3 w-full">
                   <div className="size-8 bg-[#451a21] rounded-full flex items-center justify-center shrink-0">
                     <span className="text-white text-xs">🎥</span>

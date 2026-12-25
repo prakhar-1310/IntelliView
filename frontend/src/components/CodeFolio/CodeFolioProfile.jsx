@@ -1,12 +1,12 @@
-import { MapPin, GraduationCap, ExternalLink, Mail, Twitter, Github as GithubIcon, Linkedin } from "lucide-react";
+import { MapPin, GraduationCap } from "lucide-react";
 import { SiLeetcode, SiCodeforces } from "react-icons/si";
 import { useState } from "react";
 
-function CodeFolioProfile({ user, usernames, stats, onOpenCard }) {
+function CodeFolioProfile({ user, usernames, onOpenCard }) {
   const [isProblemSolvingOpen, setIsProblemSolvingOpen] = useState(true);
 
   return (
-    <div className="bg-white rounded-xl shadow-lg border border-gray-300 overflow-hidden">
+    <div className="ui-card overflow-hidden">
       {/* Profile Header */}
       <div className="relative">
         <div className="h-20 bg-linear-to-r from-primary to-secondary"></div>
@@ -22,7 +22,7 @@ function CodeFolioProfile({ user, usernames, stats, onOpenCard }) {
       {/* Profile Info */}
       <div className="pt-16 px-6 pb-6">
         <div className="flex items-center gap-2 mb-1">
-          <h2 className="text-2xl font-bold text-neutral">
+          <h2 className="text-2xl font-normal text-primary">
             {user?.firstName} {user?.lastName}
           </h2>
           <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
@@ -34,7 +34,7 @@ function CodeFolioProfile({ user, usernames, stats, onOpenCard }) {
         {/* Get CodeFolio Card Button */}
         <button 
           onClick={onOpenCard}
-          className="w-full py-3 bg-warning text-white font-bold rounded-lg hover:bg-warning/90 transition-colors mb-4"
+          className="ui-btn ui-btn-gold w-full mb-4"
         >
           Get your CodeFolio Card
         </button>
@@ -59,7 +59,7 @@ function CodeFolioProfile({ user, usernames, stats, onOpenCard }) {
         {usernames?.about && (
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-bold text-neutral">About</h3>
+              <h3 className="ui-label">About</h3>
             </div>
             <p className="text-sm text-neutral/70">{usernames.about}</p>
           </div>

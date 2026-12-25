@@ -36,9 +36,10 @@ function App() {
 
         <Route path="/problem/:id" element={isSignedIn ? <ProblemPage /> : <Navigate to={"/"} />} />
         <Route path="/session/:id" element={isSignedIn ? <SessionPage /> : <Navigate to={"/"} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      <Toaster toastOptions={{ duration: 3000 }} />
+      <Toaster containerStyle={{ top: 88 }} toastOptions={{ duration: 3000 }} />
     </>
   );
 }

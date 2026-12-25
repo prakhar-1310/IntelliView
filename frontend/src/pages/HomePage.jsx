@@ -53,8 +53,8 @@ function HomePage() {
   return (
     <div className="min-h-screen bg-[#fdfcfb]">
       {/* NAVBAR */}
-      <nav className="fixed top-0 w-full z-50 bg-[#fdfcfb]/80 backdrop-blur-md px-6 py-6 border-b border-black/5">
-        <div className="max-w-[1600px] mx-auto flex items-center justify-between">
+      <nav className="fixed top-0 w-full z-50 bg-[#fdfcfb]/80 backdrop-blur-md px-4 sm:px-6 lg:px-10 h-18 flex items-center border-b border-black/5">
+        <div className="w-full flex items-center justify-between">
           <Link to="/" className="flex items-center gap-4 group">
             <div className="size-10 bg-[#451a21] rounded-full flex items-center justify-center border border-white/20 overflow-hidden">
               <img src="/logo.png" alt="IntelliView Logo" className="size-6 object-contain" />
@@ -92,7 +92,7 @@ function HomePage() {
             <h1
               className="font-serif font-light tracking-tighter"
               style={{
-                fontSize: '6vw',
+                fontSize: 'clamp(2.75rem, 6vw, 8rem)',
                 lineHeight: 1.05,
                 fontWeight: 400,
                 color: '#fff',

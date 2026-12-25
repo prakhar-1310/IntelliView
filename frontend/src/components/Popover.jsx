@@ -1,5 +1,8 @@
 import React, { useRef, useEffect } from "react";
 
+const WIDTH = 320;
+const MARGIN = 12;
+
 export default function Popover({ open, anchorRef, onClose, children }) {
   const popoverRef = useRef();
 
@@ -26,14 +29,22 @@ export default function Popover({ open, anchorRef, onClose, children }) {
     ? {
         position: "fixed",
         top: anchorRect.bottom + 8,
-        left: anchorRect.left + anchorRect.width / 2,
-        transform: "translateX(-50%)",
+        // centred under the anchor, but kept inside the screen
+        left: Math.max(
+          MARGIN,
+          Math.min(
+            anchorRect.left + anchorRect.width / 2 - WIDTH / 2,
+            document.documentElement.clientWidth - WIDTH - MARGIN
+          )
+        ),
+        width: WIDTH,
+        maxHeight: `calc(100vh - ${anchorRect.bottom + 8 + MARGIN}px)`,
         zIndex: 1000,
       }
     : { display: "none" };
 
   return (
-    <div ref={popoverRef} style={style} className="bg-white rounded-lg shadow-lg p-4 max-w-xs w-[320px] border border-gray-300">
+    <div ref={popoverRef} style={style} className="bg-white rounded-lg shadow-lg p-4 overflow-y-auto border border-black/10">
       {children}
     </div>
   );

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useUser } from "@clerk/clerk-react";
-import Navbar from "../components/Navbar";
-import { TrendingUp, Settings, Calendar, Activity } from "lucide-react";
+import PageLayout from "../components/PageLayout";
+import Spinner from "../components/Spinner";
+import { TrendingUp, Settings } from "lucide-react";
 import CodeFolioStats from "../components/CodeFolio/CodeFolioStats";
 import CodeFolioProblems from "../components/CodeFolio/CodeFolioProblems";
 import CodeFolioContests from "../components/CodeFolio/CodeFolioContests";
@@ -288,45 +289,41 @@ function CodeFolioPage() {
     }
   };
 
+  const pageProps = {
+    icon: <TrendingUp className="size-6" />,
+    title: "CodeFolio",
+    subtitle: "Your unified coding progress dashboard",
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <div className="flex flex-col items-center justify-center h-96 gap-4">
-          <div className="loading loading-spinner loading-lg text-primary"></div>
-          <div className="text-center">
-            <p className="text-lg font-semibold text-neutral">Loading CodeFolio...</p>
-            <p className="text-sm text-neutral/60 mt-2">Fetching your coding statistics</p>
-          </div>
+      <PageLayout {...pageProps}>
+        <div className="flex items-center justify-center min-h-96">
+          <Spinner label="Fetching your coding statistics..." />
         </div>
-      </div>
+      </PageLayout>
     );
   }
 
-  if (!usernames || !profileData) {
+  // The backend returns empty strings for a user who has not set anything up yet
+  const hasUsernames = Boolean(usernames?.leetcode || usernames?.codeforces || usernames?.codechef);
+
+  if (!hasUsernames || !profileData) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <div className="container mx-auto px-6 py-16">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="p-6 bg-primary/10 rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-              <TrendingUp className="w-12 h-12 text-primary" />
-            </div>
-            <h1 className="text-4xl font-bold text-neutral font-serif mb-4">
-              {!usernames ? "Welcome to CodeFolio" : "Unable to Load Data"}
-            </h1>
-            <p className="text-neutral/60 mb-8">
-              {!usernames 
-                ? "Setup your coding platform usernames to start tracking your progress across LeetCode, CodeForces, and CodeChef."
-                : "We couldn't fetch your data from the coding platforms. Please check your usernames or try again later."}
-            </p>
-            <button
-              onClick={() => setShowSetupModal(true)}
-              className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-semibold"
-            >
-              {!usernames ? "Setup Usernames" : "Update Settings"}
-            </button>
-          </div>
+      <PageLayout {...pageProps}>
+        <div className="ui-card max-w-2xl mx-auto p-10 text-center">
+          <h2 className="text-2xl font-light text-primary mb-3">
+            {hasUsernames ? "Unable to Load Data" : "Welcome to CodeFolio"}
+          </h2>
+          <p className="text-black/60 font-light mb-8">
+            {hasUsernames
+              ? "We couldn't fetch your data from the coding platforms. Please check your usernames or try again later."
+              : "Set up your coding platform usernames to start tracking your progress across LeetCode and Codeforces."}
+          </p>
+          <button onClick={() => setShowSetupModal(true)} className="ui-btn ui-btn-primary">
+            <Settings className="size-4" />
+            {hasUsernames ? "Update Settings" : "Setup Usernames"}
+          </button>
         </div>
         <UsernameSetupModal
           isOpen={showSetupModal}
@@ -334,52 +331,32 @@ function CodeFolioPage() {
           onSave={handleSaveUsernames}
           existingUsernames={usernames}
         />
-      </div>
+      </PageLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
-
-      <div className="container mx-auto px-6 py-8">
+    <PageLayout
+      {...pageProps}
+      actions={
+        <button onClick={() => setShowSetupModal(true)} className="ui-btn ui-btn-outline">
+          <Settings className="size-4" />
+          Settings
+        </button>
+      }
+    >
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Left Sidebar - Profile */}
           <div className="lg:col-span-1">
             <CodeFolioProfile 
               user={user} 
               usernames={usernames} 
-              stats={profileData}
               onOpenCard={() => setShowCard(true)}
             />
           </div>
 
           {/* Main Content */}
           <div className="lg:col-span-3">
-            {/* Header Section */}
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-primary/10 rounded-lg">
-                  <TrendingUp className="text-primary w-6 h-6" />
-                </div>
-                <div>
-                  <h1 className="text-4xl font-bold text-neutral font-serif">
-                    CodeFolio
-                  </h1>
-                  <p className="text-neutral/60 mt-1">
-                    Your unified coding progress dashboard
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowSetupModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-200 rounded-lg transition-colors"
-              >
-                <Settings className="w-4 h-4" />
-                <span className="font-semibold text-sm">Settings</span>
-              </button>
-            </div>
-
             {/* Main Grid Layout - matching reference image */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
               {/* Left Column */}
@@ -405,10 +382,6 @@ function CodeFolioPage() {
                 {/* Total Contests with awards */}
                 {(platformStatus.leetcode || platformStatus.codeforces) && profileData && (
                   <CodeFolioContests
-                    contests={profileData.leetcodeContests}
-                    ranking={profileData.leetcodeRating}
-                    codeforcesRating={profileData.codeforcesRating}
-                    codeforcesRank={profileData.codeforcesRank}
                     leetcodeContests={profileData.leetcodeContests}
                     codeforcesContests={profileData.codeforcesContests}
                     badges={profileData.badges}
@@ -421,7 +394,6 @@ function CodeFolioPage() {
                 {(platformStatus.leetcode || platformStatus.codeforces) && profileData && (
                   <ContestRankings
                     leetcodeRating={profileData.leetcodeRating}
-                    leetcodeMaxRating={profileData.leetcodeRating}
                     codeforcesRating={profileData.codeforcesRating}
                     codeforcesMaxRating={profileData.codeforcesMaxRating}
                     codeforcesRank={profileData.codeforcesRank}
@@ -433,7 +405,6 @@ function CodeFolioPage() {
             </div>
           </div>
         </div>
-      </div>
 
       <UsernameSetupModal
         isOpen={showSetupModal}
@@ -449,7 +420,7 @@ function CodeFolioPage() {
         usernames={usernames}
         stats={profileData}
       />
-    </div>
+    </PageLayout>
   );
 }
 

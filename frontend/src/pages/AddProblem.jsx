@@ -1,8 +1,56 @@
 import { useState, useEffect } from "react";
-import Navbar from "../components/Navbar";
+import { FilePlusIcon } from "lucide-react";
+import PageLayout from "../components/PageLayout";
 import { problemApi } from "../api/problems";
 import toast from "react-hot-toast";
 import { useNavigate, useSearchParams } from "react-router";
+
+const CODE = "font-mono";
+
+// `half` fields sit two to a row on wide screens; `rows` makes the field multi-line
+const SECTIONS = [
+  {
+    title: "Basics",
+    fields: [
+      { name: "id", label: "Problem ID", placeholder: "two-sum (must be unique)", required: true, half: true },
+      { name: "title", label: "Title", placeholder: "Two Sum", required: true, half: true },
+      { name: "difficulty", label: "Difficulty", options: ["Easy", "Medium", "Hard"], half: true },
+      { name: "category", label: "Category", placeholder: "Array • DP", required: true, half: true },
+    ],
+  },
+  {
+    title: "Question",
+    fields: [
+      { name: "descriptionText", label: "Description", rows: 5, required: true },
+      { name: "notes", label: "Notes", hint: "One per line", rows: 3 },
+      {
+        name: "examples",
+        label: "Examples",
+        hint: "Input, output and an optional explanation on separate lines. Leave a blank line between examples",
+        placeholder: "nums = [2,7,11,15], target = 9\n[0,1]\nnums[0] + nums[1] == 9",
+        rows: 6,
+        style: CODE,
+      },
+      { name: "constraints", label: "Constraints", hint: "One per line", rows: 3, style: CODE },
+    ],
+  },
+  {
+    title: "Starter Code",
+    fields: [
+      { name: "pyCode", label: "Python", rows: 8, style: CODE },
+      { name: "javaCode", label: "Java", rows: 8, style: CODE },
+      { name: "cppCode", label: "C++", rows: 8, style: CODE },
+    ],
+  },
+  {
+    title: "Expected Output",
+    fields: [
+      { name: "pyOutput", label: "Python", rows: 3, style: CODE },
+      { name: "javaOutput", label: "Java", rows: 3, style: CODE },
+      { name: "cppOutput", label: "C++", rows: 3, style: CODE },
+    ],
+  },
+];
 
 function AddProblem() {
   const navigate = useNavigate();
@@ -115,102 +163,63 @@ function AddProblem() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+  const renderField = ({ name, label, hint, placeholder, required, options, rows, style = "", half }) => {
+    const props = {
+      id: name,
+      name,
+      required,
+      placeholder,
+      value: form[name],
+      onChange: handleChange,
+      className: `ui-input ${style}`,
+    };
 
-      <div className="max-w-4xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-bold mb-6">{isEditing ? 'Edit Problem' : 'Add New Problem'}</h1>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-
-          <input name="id" placeholder="problem-id (unique)"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 w-full"
-            value={form.id}
-            onChange={handleChange} />
-
-          <input name="title" placeholder="Title"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 w-full"
-            value={form.title}
-            onChange={handleChange} />
-
-          <select name="difficulty"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 w-full"
-            value={form.difficulty}
-            onChange={handleChange}>
-            <option>Easy</option>
-            <option>Medium</option>
-            <option>Hard</option>
+    return (
+      <div key={name} className={half ? "" : "md:col-span-2"}>
+        <label htmlFor={name} className="ui-label mb-2">
+          {label}
+          {required && <span className="text-error"> *</span>}
+        </label>
+        {options ? (
+          <select {...props}>
+            {options.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
           </select>
+        ) : rows ? (
+          <textarea {...props} rows={rows} />
+        ) : (
+          <input {...props} />
+        )}
+        {hint && <p className="text-xs text-black/50 mt-1.5">{hint}</p>}
+      </div>
+    );
+  };
 
-          <input name="category" placeholder="Category (Array • DP)"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 w-full"
-            value={form.category}
-            onChange={handleChange} />
+  return (
+    <PageLayout
+      icon={<FilePlusIcon className="size-6" />}
+      title={isEditing ? "Edit Problem" : "Add New Problem"}
+      subtitle="Fill in the question, starter code and the output each solution should print"
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {SECTIONS.map((section) => (
+          <section key={section.title} className="ui-card p-6">
+            <h2 className="ui-card-title mb-5">{section.title}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">{section.fields.map(renderField)}</div>
+          </section>
+        ))}
 
-          <textarea name="descriptionText" placeholder="Problem Description"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.descriptionText}
-            onChange={handleChange} />
-
-          <textarea name="notes" placeholder="Notes (one per line)"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.notes}
-            onChange={handleChange} />
-
-          <textarea name="examples"
-            placeholder={`Examples format:
-input line
-output line
-explanation (optional)
-
-(blank line between examples)`}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.examples}
-            onChange={handleChange} />
-
-          <textarea name="constraints"
-            placeholder="Constraints (one per line)"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.constraints}
-            onChange={handleChange} />
-
-          <textarea name="pyCode" placeholder="Python Starter Code"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.pyCode}
-            onChange={handleChange} />
-
-          <textarea name="javaCode" placeholder="Java Starter Code"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.javaCode}
-            onChange={handleChange} />
-
-          <textarea name="cppCode" placeholder="C++ Starter Code"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.cppCode}
-            onChange={handleChange} />
-
-          <textarea name="pyOutput" placeholder="Python Expected Output"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.pyOutput}
-            onChange={handleChange} />
-
-          <textarea name="javaOutput" placeholder="Java Expected Output"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.javaOutput}
-            onChange={handleChange} />
-
-          <textarea name="cppOutput" placeholder="C++ Expected Output"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 resize-vertical w-full"
-            value={form.cppOutput}
-            onChange={handleChange} />
-
-          <button className="w-full px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed" disabled={isLoading}>
+        <div className="flex justify-end gap-3">
+          <button type="button" onClick={() => navigate("/problems")} className="ui-btn ui-btn-outline">
+            Cancel
+          </button>
+          <button className="ui-btn ui-btn-primary" disabled={isLoading}>
             {isLoading ? "Loading..." : isEditing ? "Update Problem" : "Save Problem"}
           </button>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </PageLayout>
   );
 }
 

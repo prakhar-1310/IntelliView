@@ -40,7 +40,7 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
 
   return (
     <>
-      <div className="lg:col-span-2 bg-white border border-primary/10 hover:border-primary/20 transition-all shadow-sm h-full p-6">
+      <div className="lg:col-span-2 ui-card h-full p-6">
         <div>
           {/* HEADERS SECTION */}
           <div className="flex items-center justify-between mb-6">
@@ -49,7 +49,7 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
               <div className="size-10 bg-primary rounded-full flex items-center justify-center">
                 <ZapIcon className="size-5 text-white" />
               </div>
-              <h2 className="text-2xl font-serif font-light text-primary tracking-tight">Live Sessions</h2>
+              <h2 className="ui-card-title">Live Sessions</h2>
             </div>
 
             <div className="flex items-center gap-2">
@@ -66,10 +66,10 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
               </div>
             ) : (
               <>
-                <div className="bg-[#fdfcfb] border border-black/10 rounded-lg p-6">
+                <div className="bg-cream border border-black/5 rounded-lg p-6">
                   <div className="text-center space-y-4">
                     <div className="flex items-center justify-center">
-                      <div className="relative size-20 bg-linear-to-br from-primary to-[#6b2d3e] rounded-full flex items-center justify-center">
+                      <div className="relative size-20 bg-primary rounded-full flex items-center justify-center">
                         <UsersIcon className="size-10 text-white" />
                         <div className="absolute -bottom-2 -right-2 bg-secondary text-primary font-bold rounded-full size-8 flex items-center justify-center text-lg">
                           {count}
@@ -85,7 +85,7 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
 
                 <button
                   onClick={() => setShowCodeModal(true)}
-                  className="w-full bg-linear-to-r from-primary to-[#6b2d3e] text-white py-3 rounded-lg hover:shadow-lg transition-all font-medium flex items-center justify-center gap-2 cursor-pointer"
+                  className="ui-btn ui-btn-primary w-full"
                 >
                   <Code2Icon className="size-5" />
                   Join Session by Code
@@ -94,14 +94,14 @@ function ActiveSessions({ count, isLoading, isUserInSession }) {
                 {isAdmin(user) && (
                   <Link
                     to="/admin/sessions"
-                    className="w-full bg-[#d4af37] hover:bg-[#c39e26] text-[#451a21] py-3 rounded-lg hover:shadow-lg transition-all font-bold flex items-center justify-center gap-2 text-xs uppercase tracking-wider"
+                    className="ui-btn ui-btn-gold w-full"
                   >
-                    <ShieldAlertIcon className="size-4 text-[#451a21]" />
-                    Manage Running Sessions (Admin Console)
+                    <ShieldAlertIcon className="size-4" />
+                    Manage Running Sessions
                   </Link>
                 )}
 
-                <div className="text-xs text-gray-500 text-center p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                <div className="text-xs text-gray-500 text-center p-3 bg-secondary/10 border border-secondary/20 rounded-lg">
                   <p>💡 <strong>Pro Tip:</strong> Ask the session creator for their unique 8-character session code to join directly!</p>
                 </div>
               </>
