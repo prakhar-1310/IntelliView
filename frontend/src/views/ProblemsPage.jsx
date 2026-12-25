@@ -7,91 +7,46 @@ import PageLayout from "../components/PageLayout";
 import { BookOpenIcon, ChevronRightIcon, EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { getDifficultyBadgeClass } from "../lib/utils";
 import { useIsAdmin } from "../hooks/useIsAdmin";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { problemApi } from "../api/problems";
-import { useState, useEffect } from "react";
+import { useProblems } from "../hooks/useProblems";
+import { useState } from "react";
 import toast from "react-hot-toast";
 
 
 function ProblemsPage() {
   const { isAdmin } = useIsAdmin();
   const router = useRouter();
-  const [allProblems, setAllProblems] = useState([]);
+  const { problems } = useProblems();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
   const queryClient = useQueryClient();
-  
-  // Fetch problems from database
-  const { data: dbProblems } = useQuery({
-    queryKey: ["problems"],
-    queryFn: problemApi.getProblems,
-  });
   
   // Delete problem mutation
   const deleteMutation = useMutation({
     mutationFn: problemApi.deleteProblem,
     onSuccess: () => {
       toast.success("Problem deleted successfully!");
-      queryClient.invalidateQueries(["problems"]);
+      queryClient.invalidateQueries({ queryKey: ["problems"] });
     },
     onError: () => {
       toast.error("Failed to delete problem");
     },
   });
   
-  // Number the problems
-  useEffect(() => {
-    const problems = dbProblems?.problems || [];
-    
-    // Add sequence number but keep original ID
-    const problemsWithSequence = problems.map((problem, index) => ({
-      ...problem,
-      sequenceNumber: index + 1,
-    }));
-    
-    setAllProblems(problemsWithSequence);
-  }, [dbProblems]);
-  
-  const problems = allProblems;
-  
-  const handleEdit = (problem) => {
-    if (problem._id) {
-      router.push(`/add-problem?edit=${problem._id}`);
-    }
-  };
-
   const handleDelete = (problem) => {
-    if (problem._id && confirm(`Are you sure you want to delete "${problem.title}"?`)) {
+    if (confirm(`Are you sure you want to delete "${problem.title}"?`)) {
       deleteMutation.mutate(problem._id);
     }
   };
 
-  // Filter problems based on search query and difficulty
-  const filteredProblems = allProblems.filter((problem) => {
-    const searchLower = searchQuery.toLowerCase().trim();
-    
-    // If search is empty, return true for search part
-    if (!searchLower) {
-      const matchesDifficulty = 
-        selectedDifficulty === "all" || problem.difficulty === selectedDifficulty;
-      return matchesDifficulty;
-    }
-    
-    const matchesSearch = 
-      (problem.title && problem.title.toLowerCase().includes(searchLower)) ||
-      (problem.category && problem.category.toLowerCase().includes(searchLower)) ||
-      (problem.description?.text && problem.description.text.toLowerCase().includes(searchLower));
-    
-    const matchesDifficulty = 
-      selectedDifficulty === "all" || problem.difficulty === selectedDifficulty;
-    
-    return matchesSearch && matchesDifficulty;
-  });
-
-  // Calculate stats for filtered problems
-  const filteredEasyCount = filteredProblems.filter((p) => p.difficulty === "Easy").length;
-  const filteredMediumCount = filteredProblems.filter((p) => p.difficulty === "Medium").length;
-  const filteredHardCount = filteredProblems.filter((p) => p.difficulty === "Hard").length;
+  const search = searchQuery.toLowerCase().trim();
+  const filteredProblems = problems.filter(
+    ({ title, category, description, difficulty }) =>
+      (selectedDifficulty === "all" || difficulty === selectedDifficulty) &&
+      [title, category, description.text].some((text) => text.toLowerCase().includes(search))
+  );
+  const countByDifficulty = (difficulty) => filteredProblems.filter((p) => p.difficulty === difficulty).length;
 
   return (
     <PageLayout
@@ -158,7 +113,7 @@ function ProblemsPage() {
                 {/* LEFT SIDE */}
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="size-12 min-w-[3rem] shrink-0 rounded-lg bg-[#451a21]/10 flex items-center justify-center font-bold text-lg text-[#451a21]">
+                    <div className="size-12 min-w-[3rem] shrink-0 rounded-lg bg-primary/10 flex items-center justify-center font-bold text-lg text-primary">
                       #{problem.sequenceNumber}
                     </div>
                     <div className="flex-1">
@@ -181,12 +136,11 @@ function ProblemsPage() {
                         className="p-2 hover:bg-black/5 rounded transition-all"
                         onClick={(e) => {
                           e.preventDefault();
-                          handleEdit(problem);
+                          router.push(`/add-problem?edit=${problem._id}`);
                         }}
-                        disabled={!problem._id}
-                        title={!problem._id ? "Cannot edit static problems" : "Edit problem"}
+                        title="Edit problem"
                       >
-                        <EditIcon className="size-4 text-[#451a21]" />
+                        <EditIcon className="size-4 text-primary" />
                       </button>
                       <button 
                         className="p-2 hover:bg-black/5 rounded transition-all"
@@ -194,14 +148,14 @@ function ProblemsPage() {
                           e.preventDefault();
                           handleDelete(problem);
                         }}
-                        disabled={!problem._id || deleteMutation.isPending}
-                        title={!problem._id ? "Cannot delete static problems" : "Delete problem"}
+                        disabled={deleteMutation.isPending}
+                        title="Delete problem"
                       >
                         <TrashIcon className="size-4 text-[#8b1e1e]" />
                       </button>
                     </>
                   )}
-                  <div className="flex items-center gap-2 text-[#451a21]">
+                  <div className="flex items-center gap-2 text-primary">
                     <span className="font-medium text-sm">Solve</span>
                     <ChevronRightIcon className="size-5" />
                   </div>
@@ -223,21 +177,21 @@ function ProblemsPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="text-center">
               <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Showing Problems</div>
-              <div className="text-4xl font-serif font-light text-[#451a21] mb-1">{filteredProblems.length}</div>
+              <div className="text-4xl font-serif font-light text-primary mb-1">{filteredProblems.length}</div>
               <div className="text-xs text-black/50 font-light">out of {problems.length} total</div>
             </div>
 
             <div className="text-center">
               <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Easy</div>
-              <div className="text-4xl font-serif font-light text-[#22c55e]">{filteredEasyCount}</div>
+              <div className="text-4xl font-serif font-light text-[#22c55e]">{countByDifficulty("Easy")}</div>
             </div>
             <div className="text-center">
               <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Medium</div>
-              <div className="text-4xl font-serif font-light text-[#eab308]">{filteredMediumCount}</div>
+              <div className="text-4xl font-serif font-light text-[#eab308]">{countByDifficulty("Medium")}</div>
             </div>
             <div className="text-center">
               <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Hard</div>
-              <div className="text-4xl font-serif font-light text-[#ef4444]">{filteredHardCount}</div>
+              <div className="text-4xl font-serif font-light text-[#ef4444]">{countByDifficulty("Hard")}</div>
             </div>
           </div>
         </div>

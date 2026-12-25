@@ -1,6 +1,6 @@
 import Editor from "@monaco-editor/react";
 import { Loader2Icon, PlayIcon, BugIcon, InfoIcon } from "lucide-react";
-import { LANGUAGE_CONFIG } from "../data/problems";
+import { LANGUAGES } from "../lib/languages";
 import { useState } from "react";
 
 function CodeEditorPanel({
@@ -21,13 +21,13 @@ function CodeEditorPanel({
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white border-b border-black/10 relative">
         <div className="flex items-center gap-3">
           <img
-            src={LANGUAGE_CONFIG[selectedLanguage].icon}
-            alt={LANGUAGE_CONFIG[selectedLanguage].name}
+            src={LANGUAGES[selectedLanguage].icon}
+            alt={LANGUAGES[selectedLanguage].name}
             className="size-6"
           />
           <select className="px-3 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50" value={selectedLanguage} disabled={readOnly} onChange={onLanguageChange}>
-            {Object.entries(LANGUAGE_CONFIG).map(([key, lang]) => (
-              <option key={key} value={key} disabled={!lang.installed} className={!lang.installed ? "text-gray-400" : "text-gray-900"}>
+            {Object.entries(LANGUAGES).map(([key, lang]) => (
+              <option key={key} value={key}>
                 {lang.name}
               </option>
             ))}
@@ -80,9 +80,9 @@ function CodeEditorPanel({
       <div className="flex-1 min-h-0">
         <Editor
           height={"100%"}
-          language={LANGUAGE_CONFIG[selectedLanguage].monacoLang}
+          language={selectedLanguage}
           value={code}
-          onChange={(value) => onCodeChange(value)}
+          onChange={onCodeChange}
           theme="vs-dark"
           options={{
             readOnly,

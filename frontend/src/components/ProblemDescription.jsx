@@ -2,71 +2,45 @@ import { getDifficultyBadgeClass } from "../lib/utils";
 import { useState, useRef } from "react";
 import { getHints } from "../lib/grok";
 import Popover from "./Popover";
-import { fetchYoutubeVideo } from "../api/youtube";
+import { findYoutubeVideo } from "../api/youtube";
 import Spinner from "./Spinner";
-function ProblemDescription({ problem, currentProblemId, onProblemChange, allProblems, isAccepted }) {
-  // Video popover
-  const [popoverOpen, setPopoverOpen] = useState(false);
-  const [videoUrl, setVideoUrl] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+
+function ProblemDescription({ problem, onProblemChange, allProblems, isAccepted }) {
+  // Video popover. videoId: undefined while loading, null when nothing was found
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [videoId, setVideoId] = useState();
   const videoBtnRef = useRef();
 
   // Hint popover
-  const [hintPopoverOpen, setHintPopoverOpen] = useState(false);
-  const [hintLoading, setHintLoading] = useState(false);
-  const [hints, setHints] = useState([]);
-  const [hintError, setHintError] = useState("");
+  const [isHintOpen, setIsHintOpen] = useState(false);
+  const [hints, setHints] = useState(null);
   const [openHint, setOpenHint] = useState(null);
   const hintBtnRef = useRef();
 
-  const handleVideoClick = async (e) => {
-    e.preventDefault();
-    if (popoverOpen) {
-      setPopoverOpen(false);
-      return;
-    }
-    setPopoverOpen(true);
-    setLoading(true);
-    setError("");
-    setVideoUrl("");
-    try {
-      const url = await fetchYoutubeVideo(problem.title + " programming tutorial");
-      if (url) setVideoUrl(url);
-      else setError("No video found.");
-    } catch {
-      setError("Failed to fetch video.");
-    }
-    setLoading(false);
+  const handleVideoClick = async () => {
+    setIsVideoOpen(!isVideoOpen);
+    if (isVideoOpen) return;
+
+    setVideoId(undefined);
+    setVideoId(await findYoutubeVideo(`${problem.title} programming tutorial`).catch(() => null));
   };
 
-  const handleHintClick = async (e) => {
-    e.preventDefault();
-    if (hintPopoverOpen) {
-      setHintPopoverOpen(false);
-      return;
-    }
-    setHintPopoverOpen(true);
-    setHintLoading(true);
-    setHintError("");
-    setHints([]);
+  const handleHintClick = async () => {
+    setIsHintOpen(!isHintOpen);
+    if (isHintOpen) return;
+
+    setHints(null);
     setOpenHint(null);
-    try {
-      const desc = problem?.description?.text || "";
-      if (!desc) throw new Error("No description available");
-      setHints(await getHints(desc));
-    } catch {
-      setHintError("Failed to fetch hint.");
-    }
-    setHintLoading(false);
+    setHints(await getHints(problem.description.text));
   };
+
   return (
     <div className="h-full overflow-y-auto bg-cream">
       {/* HEADER SECTION */}
       <div className="p-6 bg-white border-b border-black/10">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1.5 bg-primary text-white rounded-full font-semibold text-sm">#{problem.sequenceNumber || problem.id}</span>
+            <span className="px-3 py-1.5 bg-primary text-white rounded-full font-semibold text-sm">#{problem.sequenceNumber}</span>
             <h1 className="text-2xl font-light text-primary">{problem.title}</h1>
           </div>
           <div className="flex items-center gap-2">
@@ -88,25 +62,25 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
                   className="w-5 h-5"
                 />
               </button>
-              <Popover open={popoverOpen} anchorRef={videoBtnRef} onClose={() => setPopoverOpen(false)}>
+              <Popover open={isVideoOpen} anchorRef={videoBtnRef} onClose={() => setIsVideoOpen(false)}>
                 <div className="flex flex-col items-center gap-2">
                   <h3 className="text-base font-bold">YouTube Video</h3>
-                  {loading && <Spinner className="size-6" />}
-                  {error && <span className="text-error">{error}</span>}
-                  {videoUrl && (
+                  {videoId === undefined && <Spinner className="size-6" />}
+                  {videoId === null && <span className="text-error">No video found.</span>}
+                  {videoId && (
                     <>
                       <div className="aspect-video w-full">
                         <iframe
                           width="100%"
                           height="180"
-                          src={videoUrl.replace("watch?v=", "embed/")}
+                          src={`https://www.youtube.com/embed/${videoId}`}
                           title="YouTube video player"
                           frameBorder="0"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
                         ></iframe>
                       </div>
-                      <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="link link-primary mt-1">Watch on YouTube</a>
+                      <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="link link-primary mt-1">Watch on YouTube</a>
                     </>
                   )}
                 </div>
@@ -120,12 +94,11 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
             >
               <span role="img" aria-label="Hint">💡</span>
             </button>
-            <Popover open={hintPopoverOpen} anchorRef={hintBtnRef} onClose={() => setHintPopoverOpen(false)}>
+            <Popover open={isHintOpen} anchorRef={hintBtnRef} onClose={() => setIsHintOpen(false)}>
               <div className="flex flex-col gap-2 w-full">
                 <h3 className="text-base font-bold">Hints</h3>
-                {hintLoading && <Spinner className="size-6" />}
-                {hintError && <span className="text-error">{hintError}</span>}
-                {!hintLoading && !hintError && hints.length > 0 && (
+                {!hints && <Spinner className="size-6" />}
+                {hints && (
                   <div className="flex flex-col w-full">
                     {hints.map((hint, idx) => (
                       <div key={idx} className="border-b border-gray-300 last:border-b-0">
@@ -156,12 +129,12 @@ function ProblemDescription({ problem, currentProblemId, onProblemChange, allPro
         <div className="mt-4">
           <select
             className="ui-input"
-            value={currentProblemId}
+            value={problem.id}
             onChange={(e) => onProblemChange(e.target.value)}
           >
             {allProblems.map((p) => (
               <option key={p.id} value={p.id}>
-                #{p.sequenceNumber || p.id} - {p.title} - {p.difficulty}
+                #{p.sequenceNumber} - {p.title} - {p.difficulty}
               </option>
             ))}
           </select>

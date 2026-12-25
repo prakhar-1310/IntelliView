@@ -1,143 +1,65 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ExternalLinkIcon, BookOpenIcon, LibraryIcon, UserIcon, CalendarIcon } from "lucide-react";
 import PageLayout from "../components/PageLayout";
 import Spinner from "../components/Spinner";
-import { ExternalLinkIcon, BookOpenIcon, LibraryIcon, UserIcon, CalendarIcon } from "lucide-react";
 
-function ResourcesPage() {
-  const [resources, setResources] = useState([]);
-  const [filteredResources, setFilteredResources] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 9;
+const PER_PAGE = 9;
+const NONE = [];
 
-  // Fetch resources from Dev.to API
-  const fetchResources = async () => {
-    try {
-      setLoading(true);
-      // Use the latest/trending articles endpoint which is more reliable
-      const response = await fetch(
-        "https://dev.to/api/articles?per_page=60&top=7"
-      );
-      const data = await response.json();
-      
-      console.log("API Response:", data);
-      
-      if (data && Array.isArray(data) && data.length > 0) {
-        // Map all articles
-        const codingResources = data
-          .slice(0, 50)
-          .map((article) => ({
-            id: article.id,
-            title: article.title,
-            description: article.description || article.excerpt || "No description available",
-            author: article.user?.name || "Unknown Author",
-            authorImage: article.user?.profile_image_90,
-            tags: article.tag_list || [],
-            link: article.url,
-            readTime: article.reading_time_minutes || 5,
-            publishDate: new Date(article.published_at),
-            coverImage: article.cover_image,
-          }))
-          .filter((resource) => resource.title && resource.link); // Only filter out incomplete data
+const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-        console.log("Mapped resources:", codingResources);
-        
-        if (codingResources.length > 0) {
-          setResources(codingResources);
-        } else {
-          console.warn("No resources found after filtering", data);
-        }
-      } else {
-        console.warn("No data from API", data);
-      }
-    } catch (error) {
-      console.error("Error fetching resources:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+/** This week's most popular articles on dev.to. */
+async function fetchArticles() {
+  const response = await fetch("https://dev.to/api/articles?per_page=50&top=7");
+  if (!response.ok) throw new Error(`dev.to answered ${response.status}`);
+  return response.json();
+}
 
-  useEffect(() => {
-    fetchResources();
-  }, []);
-
-  // Filter resources based on search
-  useEffect(() => {
-    let filtered = resources;
-
-    // Filter by search query
-    if (searchQuery.trim()) {
-      const searchLower = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (resource) =>
-          resource.title.toLowerCase().includes(searchLower) ||
-          resource.description?.toLowerCase().includes(searchLower) ||
-          resource.tags.some((tag) => tag.toLowerCase().includes(searchLower))
-      );
-    }
-
-    setFilteredResources(filtered);
-    setCurrentPage(1); // Reset to first page when search changes
-  }, [searchQuery, resources]);
-
-  const formatDate = (date) => {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(date);
-  };
-
-  // Pagination logic
-  const totalPages = Math.ceil(filteredResources.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedResources = filteredResources.slice(startIndex, endIndex);
-
-  const ResourceCard = ({ resource }) => (
+function ArticleCard({ article }) {
+  return (
     <a
-      href={resource.link}
+      href={article.url}
       target="_blank"
       rel="noopener noreferrer"
       className="ui-card flex flex-col overflow-hidden hover:border-primary/30 hover:shadow-md transition-all"
     >
-      {resource.coverImage && (
+      {article.cover_image && (
         <div className="h-40 overflow-hidden bg-black/5">
           <img
-            src={resource.coverImage}
-            alt={resource.title}
+            src={article.cover_image}
+            alt={article.title}
             className="w-full h-full object-cover transition-all"
           />
         </div>
       )}
       <div className="p-6 flex flex-col flex-1">
-        <h2 className="text-lg font-normal text-primary line-clamp-2 mb-3">{resource.title}</h2>
+        <h2 className="text-lg font-normal text-primary line-clamp-2 mb-3">{article.title}</h2>
         
         <p className="text-sm text-black/60 font-light line-clamp-2 mb-4">
-          {resource.description}
+          {article.description}
         </p>
 
         <div className="space-y-2 text-xs text-black/60 font-light mb-4">
           <div className="flex items-center gap-2">
-            <UserIcon className="size-3 text-[#451a21]" />
-            <span>{resource.author}</span>
+            <UserIcon className="size-3 text-primary" />
+            <span>{article.user?.name}</span>
           </div>
           <div className="flex items-center gap-2">
-            <CalendarIcon className="size-3 text-[#451a21]" />
-            <span>{formatDate(resource.publishDate)}</span>
+            <CalendarIcon className="size-3 text-primary" />
+            <span>{dateFormat.format(new Date(article.published_at))}</span>
           </div>
           <div className="flex items-center gap-2">
-            <BookOpenIcon className="size-3 text-[#451a21]" />
-            <span>{resource.readTime} min read</span>
+            <BookOpenIcon className="size-3 text-primary" />
+            <span>{article.reading_time_minutes} min read</span>
           </div>
         </div>
 
-        {resource.tags.length > 0 && (
+        {article.tag_list.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-3 mb-4">
-            {resource.tags.slice(0, 3).map((tag) => (
+            {article.tag_list.slice(0, 3).map((tag) => (
               <span key={tag} className="ui-tag">
                 {tag}
               </span>
@@ -154,6 +76,24 @@ function ResourcesPage() {
       </div>
     </a>
   );
+}
+
+function ResourcesPage() {
+  const { data: articles = NONE, isPending } = useQuery({ queryKey: ["articles"], queryFn: fetchArticles });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const search = (text) => {
+    setSearchQuery(text);
+    setCurrentPage(1);
+  };
+
+  const wanted = searchQuery.trim().toLowerCase();
+  const filtered = articles.filter(({ title, description, tag_list }) =>
+    [title, description, ...tag_list].some((text) => text?.toLowerCase().includes(wanted))
+  );
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  const visible = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
   return (
     <PageLayout
@@ -171,20 +111,20 @@ function ResourcesPage() {
             placeholder="Search by title, topic, or tag..."
             className="ui-input"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => search(e.target.value)}
           />
         </div>
 
         {/* RESOURCES GRID */}
-        {loading ? (
+        {isPending ? (
           <div className="flex items-center justify-center min-h-96">
             <Spinner label="Fetching resources..." />
           </div>
-        ) : filteredResources.length > 0 ? (
+        ) : filtered.length > 0 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {paginatedResources.map((resource) => (
-                <ResourceCard key={resource.id} resource={resource} />
+              {visible.map((article) => (
+                <ArticleCard key={article.id} article={article} />
               ))}
             </div>
 
@@ -231,7 +171,7 @@ function ResourcesPage() {
               No resources found. Try adjusting your search query.
             </p>
             <button
-              onClick={() => setSearchQuery("")}
+              onClick={() => search("")}
               className="ui-btn ui-btn-primary"
             >
               Clear Search

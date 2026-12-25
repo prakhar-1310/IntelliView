@@ -1,201 +1,99 @@
-import axios from 'axios';
+import axios from "axios";
 
-// LeetCode API integration
-const getLeetCodeStats = async (username) => {
+const toDate = (unixSeconds) => new Date(unixSeconds * 1000).toISOString().split("T")[0];
+
+async function queryLeetCode(query, username) {
+  const response = await axios.post(
+    "https://leetcode.com/graphql/",
+    { query, variables: { username } },
+    { headers: { "Content-Type": "application/json", Referer: "https://leetcode.com" } }
+  );
+  return response.data?.data;
+}
+
+const PROFILE_QUERY = `
+  query getUserProfile($username: String!) {
+    matchedUser(username: $username) {
+      submitStats { acSubmissionNum { difficulty count } }
+      userCalendar { totalActiveDays submissionCalendar }
+      badges { id name displayName icon hoverText }
+    }
+  }
+`;
+
+const CONTEST_QUERY = `
+  query getUserContestRanking($username: String!) {
+    userContestRanking(username: $username) { attendedContestsCount rating }
+  }
+`;
+
+/** @returns {Promise<object|null>} null when the user does not exist or LeetCode is unreachable */
+export async function getLeetCodeStats(username) {
   try {
-    // First query - basic stats
-    const statsQuery = `
-      query getUserProfile($username: String!) {
-        matchedUser(username: $username) {
-          username
-          profile {
-            ranking
-          }
-          submitStats {
-            acSubmissionNum {
-              difficulty
-              count
-              submissions
-            }
-          }
-          userCalendar {
-            totalActiveDays
-            streak
-            submissionCalendar
-          }
-          badges {
-            id
-            name
-            displayName
-            icon
-            hoverText
-            creationDate
-            category
-          }
-          activeBadge {
-            id
-            name
-            displayName
-            icon
-          }
-        }
-      }
-    `;
+    const [profile, contest] = await Promise.all([
+      queryLeetCode(PROFILE_QUERY, username),
+      // contest data fails for some users; the rest of their profile is still useful
+      queryLeetCode(CONTEST_QUERY, username).catch(() => null),
+    ]);
 
-    const statsResponse = await axios.post('https://leetcode.com/graphql/', {
-      query: statsQuery,
-      variables: { username },
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Referer': 'https://leetcode.com',
-      }
-    });
+    const user = profile?.matchedUser;
+    if (!user) return null;
 
-    if (!statsResponse.data || !statsResponse.data.data || !statsResponse.data.data.matchedUser) {
-      return null;
-    }
+    const solved = (difficulty) =>
+      user.submitStats.acSubmissionNum.find((s) => s.difficulty === difficulty)?.count || 0;
+    const [easy, medium, hard] = [solved("Easy"), solved("Medium"), solved("Hard")];
 
-    const userData = statsResponse.data.data.matchedUser;
-
-    // Second query - contest ranking (may fail for some users)
-    let contestData = null;
-    try {
-      const contestQuery = `
-        query getUserContestRanking($username: String!) {
-          userContestRanking(username: $username) {
-            attendedContestsCount
-            rating
-            globalRanking
-          }
-        }
-      `;
-
-      const contestResponse = await axios.post('https://leetcode.com/graphql/', {
-        query: contestQuery,
-        variables: { username },
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Referer': 'https://leetcode.com',
-        }
-      });
-
-      if (contestResponse.data && contestResponse.data.data) {
-        contestData = contestResponse.data.data.userContestRanking;
-      }
-    } catch (contestError) {
-      console.log('Contest data not available for user:', username);
-    }
-
-    // Process badges to ensure icon URLs are complete
-    const processedBadges = userData.badges?.map(badge => ({
-      ...badge,
-      icon: badge.icon?.startsWith('http') ? badge.icon : `https://leetcode.com${badge.icon}`
-    })) || [];
-
-    console.log('Processed badges:', processedBadges.length, 'badges found');
-    if (processedBadges.length > 0) {
-      console.log('First badge:', processedBadges[0]);
-    }
+    // JSON text: { "<unix time>": submissions }
+    const calendar = JSON.parse(user.userCalendar?.submissionCalendar || "{}");
+    const ranking = contest?.userContestRanking;
 
     return {
-      ...userData,
-      badges: processedBadges,
-      contestRanking: contestData
+      problemsSolved: easy + medium + hard,
+      easy,
+      medium,
+      hard,
+      activeDays: user.userCalendar?.totalActiveDays || 0,
+      activeDates: Object.keys(calendar).filter((time) => calendar[time] > 0).map(toDate),
+      rating: Math.round(ranking?.rating || 0),
+      contests: ranking?.attendedContestsCount || 0,
+      badges: (user.badges || []).map((badge) => ({
+        ...badge,
+        icon: badge.icon?.startsWith("http") ? badge.icon : `https://leetcode.com${badge.icon}`,
+      })),
     };
-    
   } catch (error) {
-    console.error('LeetCode API Error:', error.message);
+    console.error("LeetCode API error:", error.message);
     return null;
   }
-};
+}
 
-// CodeForces API integration
-const getCodeForcesStats = async (username) => {
+/** @returns {Promise<object|null>} null when the user does not exist or Codeforces is unreachable */
+export async function getCodeForcesStats(username) {
+  const handle = encodeURIComponent(username);
+  const query = async (path) => (await axios.get(`https://codeforces.com/api/${path}`)).data.result;
+
   try {
-    const userResponse = await axios.get(
-      `https://codeforces.com/api/user.info?handles=${encodeURIComponent(username)}`
-    );
-    
-    const ratingResponse = await axios.get(
-      `https://codeforces.com/api/user.rating?handle=${encodeURIComponent(username)}`
-    );
-    
-    const statusResponse = await axios.get(
-      `https://codeforces.com/api/user.status?handle=${encodeURIComponent(username)}&from=1&count=10000`
-    );
+    // one after another: Codeforces limits how often it can be called
+    const [user] = await query(`user.info?handles=${handle}`);
+    const contests = await query(`user.rating?handle=${handle}`);
+    const submissions = await query(`user.status?handle=${handle}&from=1&count=10000`);
 
-    const user = userResponse.data.result[0];
-    const contests = ratingResponse.data.result;
-    const submissions = statusResponse.data.result;
-    
-    // Count unique solved problems
-    const solvedProblems = new Set();
-    // Count unique active days
-    const activeDays = new Set();
-    
-    submissions.forEach(submission => {
-      if (submission.verdict === 'OK') {
-        const problemId = `${submission.problem.contestId}-${submission.problem.index}`;
-        solvedProblems.add(problemId);
-      }
-      // Track active days from submission timestamps
-      if (submission.creationTimeSeconds) {
-        const date = new Date(submission.creationTimeSeconds * 1000).toISOString().split('T')[0];
-        activeDays.add(date);
-      }
-    });
+    const solved = submissions
+      .filter((s) => s.verdict === "OK")
+      .map((s) => `${s.problem.contestId}-${s.problem.index}`);
+    const activeDates = [...new Set(submissions.map((s) => toDate(s.creationTimeSeconds)))];
 
     return {
-      username: user.handle,
+      problemsSolved: new Set(solved).size,
+      activeDays: activeDates.length,
+      activeDates,
       rating: user.rating || 0,
       maxRating: user.maxRating || 0,
-      rank: user.rank || 'Unrated',
+      rank: user.rank || "Unrated",
       contests: contests.length,
-      problemsSolved: solvedProblems.size,
-      activeDays: activeDays.size,
-      activeDates: [...activeDays],
     };
   } catch (error) {
-    console.error('CodeForces API Error:', error);
+    console.error("Codeforces API error:", error.message);
     return null;
   }
-};
-
-// CodeChef API integration (requires authentication)
-const getCodeChefStats = async (username) => {
-  try {
-    // CodeChef API requires authentication
-    // This is a placeholder - actual implementation would need API key
-    const response = await axios.get(
-      `https://codechef.com/api/contests/${encodeURIComponent(username)}`,
-      { timeout: 5000 }
-    );
-    return response.data;
-  } catch (error) {
-    console.error('CodeChef API Error:', error);
-    return null;
-  }
-};
-
-// GeeksforGeeks API integration
-const getGeeksforGeeksStats = async (username) => {
-  try {
-    const response = await axios.get(
-      `https://auth.geeksforgeeks.org/user/${encodeURIComponent(username)}/profile`,
-      { timeout: 5000 }
-    );
-    return response.data;
-  } catch (error) {
-    console.error('GeeksforGeeks API Error:', error);
-    return null;
-  }
-};
-
-export {
-  getLeetCodeStats,
-  getCodeForcesStats,
-  getCodeChefStats,
-  getGeeksforGeeksStats,
-};
+}

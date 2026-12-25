@@ -2,6 +2,12 @@ import { MapPin, GraduationCap } from "lucide-react";
 import { SiLeetcode, SiCodeforces } from "react-icons/si";
 import { useState } from "react";
 
+const PLATFORMS = [
+  { key: "leetcode", name: "LeetCode", color: "bg-orange-500/10 text-orange-500", icon: <SiLeetcode /> },
+  { key: "codeforces", name: "CodeForces", color: "bg-blue-500/10 text-blue-500", icon: <SiCodeforces /> },
+  { key: "codechef", name: "CodeChef", color: "bg-purple-500/10 text-purple-500 font-bold", icon: "CC" },
+];
+
 function CodeFolioProfile({ user, usernames, onOpenCard }) {
   const [isProblemSolvingOpen, setIsProblemSolvingOpen] = useState(true);
 
@@ -12,7 +18,7 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
         <div className="h-20 bg-linear-to-r from-primary to-secondary"></div>
         <div className="absolute -bottom-12 left-6">
           <img
-            src={user?.imageUrl || "/default-avatar.png"}
+            src={user.imageUrl}
             alt="Profile"
             className="w-24 h-24 rounded-full border-4 border-white shadow-lg"
           />
@@ -23,13 +29,13 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
       <div className="pt-16 px-6 pb-6">
         <div className="flex items-center gap-2 mb-1">
           <h2 className="text-2xl font-normal text-primary">
-            {user?.firstName} {user?.lastName}
+            {user.firstName} {user.lastName}
           </h2>
           <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
             <span className="text-white text-xs">✓</span>
           </div>
         </div>
-        <p className="text-sm text-neutral/60 mb-4">@{user?.username || user?.primaryEmailAddress?.emailAddress?.split('@')[0] || "user"}</p>
+        <p className="text-sm text-neutral/60 mb-4">@{user.username || user.primaryEmailAddress?.emailAddress?.split('@')[0] || "user"}</p>
 
         {/* Get CodeFolio Card Button */}
         <button 
@@ -41,13 +47,13 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
 
         {/* Location & University */}
         <div className="space-y-2 mb-6">
-          {usernames?.location && (
+          {usernames.location && (
             <div className="flex items-center gap-2 text-sm text-neutral/60">
               <MapPin className="w-4 h-4" />
               <span>{usernames.location}</span>
             </div>
           )}
-          {usernames?.university && (
+          {usernames.university && (
             <div className="flex items-center gap-2 text-sm text-neutral/60">
               <GraduationCap className="w-4 h-4" />
               <span>{usernames.university}</span>
@@ -56,7 +62,7 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
         </div>
 
         {/* About Section */}
-        {usernames?.about && (
+        {usernames.about && (
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2">
               <h3 className="ui-label">About</h3>
@@ -66,7 +72,6 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
         )}
 
         {/* Problem Solving Stats */}
-        {(usernames?.leetcode || usernames?.codeforces || usernames?.codechef) && (
           <div className="mb-6">
             <button 
               onClick={() => setIsProblemSolvingOpen(!isProblemSolvingOpen)}
@@ -77,46 +82,19 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
             </button>
             {isProblemSolvingOpen && (
               <div className="mt-2 space-y-2">
-              {usernames?.leetcode && (
-                <div className="flex items-center gap-3 p-2">
-                  <div className="w-6 h-6 bg-orange-500/10 rounded flex items-center justify-center">
-                    <SiLeetcode className="text-orange-500 text-sm" />
+                {PLATFORMS.filter(({ key }) => usernames[key]).map(({ key, name, color, icon }) => (
+                  <div key={key} className="flex items-center gap-3 p-2">
+                    <div className={`w-6 h-6 rounded flex items-center justify-center text-sm ${color}`}>{icon}</div>
+                    <span className="text-sm text-neutral flex-1">{name}</span>
+                    <span className="text-xs text-neutral/60">@{usernames[key]}</span>
+                    <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
+                      <span className="text-white text-xs">✓</span>
+                    </div>
                   </div>
-                  <span className="text-sm text-neutral flex-1">LeetCode</span>
-                  <span className="text-xs text-neutral/60">@{usernames.leetcode}</span>
-                  <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-              {usernames?.codeforces && (
-                <div className="flex items-center gap-3 p-2">
-                  <div className="w-6 h-6 bg-blue-500/10 rounded flex items-center justify-center">
-                    <SiCodeforces className="text-blue-500 text-sm" />
-                  </div>
-                  <span className="text-sm text-neutral flex-1">CodeForces</span>
-                  <span className="text-xs text-neutral/60">@{usernames.codeforces}</span>
-                  <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-              {usernames?.codechef && (
-                <div className="flex items-center gap-3 p-2">
-                  <div className="w-6 h-6 bg-purple-500/10 rounded flex items-center justify-center">
-                    <span className="text-purple-500 text-sm font-bold">CC</span>
-                  </div>
-                  <span className="text-sm text-neutral flex-1">CodeChef</span>
-                  <span className="text-xs text-neutral/60">@{usernames.codechef}</span>
-                  <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
             )}
           </div>
-        )}
       </div>
     </div>
   );

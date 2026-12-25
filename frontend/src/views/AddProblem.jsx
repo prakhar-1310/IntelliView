@@ -49,6 +49,11 @@ const SECTIONS = [
 ];
 
 const EMPTY_EXAMPLE = { input: "", output: "", explanation: "" };
+const EXAMPLE_FIELDS = [
+  ["input", "Input"],
+  ["output", "Output"],
+  ["explanation", "Explanation (optional)"],
+];
 
 function AddProblem() {
   const router = useRouter();
@@ -56,7 +61,7 @@ function AddProblem() {
   const editId = searchParams.get('edit');
   const { isAdmin, isLoading: isCheckingAdmin } = useIsAdmin();
   const [isLoading, setIsLoading] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  const isEditing = Boolean(editId);
   const [form, setForm] = useState({
     id: "",
     title: "",
@@ -86,7 +91,6 @@ function AddProblem() {
   // Load problem data for editing
   useEffect(() => {
     if (editId) {
-      setIsEditing(true);
       setIsLoading(true);
       problemApi.getProblemById(editId)
         .then(data => {
@@ -210,11 +214,7 @@ function AddProblem() {
                 <TrashIcon className="size-4" />
               </button>
             </div>
-            {[
-              ["input", "Input"],
-              ["output", "Output"],
-              ["explanation", "Explanation (optional)"],
-            ].map(([field, label]) => (
+            {EXAMPLE_FIELDS.map(([field, label]) => (
               <div key={field}>
                 <label htmlFor={`example-${index}-${field}`} className="ui-label mb-2">
                   {label}

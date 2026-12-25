@@ -15,8 +15,7 @@ import { Loader2Icon, LogOutIcon, PhoneOffIcon, ShareIcon, CheckIcon } from "luc
 import toast from "react-hot-toast";
 import CodeEditorPanel from "../components/CodeEditorPanel";
 import OutputPanel from "../components/OutputPanel";
-import { useQuery } from "@tanstack/react-query";
-import { problemApi } from "../api/problems";
+import { useProblems } from "../hooks/useProblems";
 
 import { useIsCompact } from "../hooks/useIsCompact";
 import useStreamClient from "../hooks/useStreamClient";
@@ -48,14 +47,8 @@ function SessionPage() {
   const session = sessionData?.session;
 
   // Sessions created before problems were linked by ID only have the title to go by
-  const needsProblemList = Boolean(session) && !session.problemId;
-  const { data: dbProblems } = useQuery({
-    queryKey: ["problems"],
-    queryFn: problemApi.getProblems,
-    enabled: needsProblemList,
-  });
-  const problemData =
-    session?.problemId || dbProblems?.problems?.find((p) => p.title === session?.problem) || null;
+  const { problems } = useProblems({ enabled: Boolean(session) && !session.problemId });
+  const problemData = session?.problemId || problems.find((p) => p.title === session?.problem);
 
   const isHost = session?.host?.clerkId === user?.id;
   const isParticipant = session?.participant?.clerkId === user?.id;

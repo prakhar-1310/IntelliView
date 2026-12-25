@@ -23,23 +23,23 @@ function RankingRow({ icon, color, platform, rating, maxRating, rank }) {
   );
 }
 
-function ContestRankings({ leetcodeRating, codeforcesRating, codeforcesMaxRating, codeforcesRank, hasLeetCode, hasCodeForces }) {
+function ContestRankings({ leetcode, codeforces }) {
   return (
     <div className="ui-card p-6">
       <h2 className="ui-card-title mb-6">Contest Rankings</h2>
 
       <div className="space-y-6">
-        {hasLeetCode && (
-          <RankingRow icon={<SiLeetcode />} color="bg-orange-500" platform="LeetCode" rating={leetcodeRating} />
+        {leetcode && (
+          <RankingRow icon={<SiLeetcode />} color="bg-orange-500" platform="LeetCode" rating={leetcode.rating} />
         )}
-        {hasCodeForces && (
+        {codeforces && (
           <RankingRow
             icon={<SiCodeforces />}
             color="bg-blue-500"
             platform="Codeforces"
-            rating={codeforcesRating}
-            maxRating={codeforcesMaxRating}
-            rank={codeforcesRank}
+            rating={codeforces.rating}
+            maxRating={codeforces.maxRating}
+            rank={codeforces.rank}
           />
         )}
       </div>

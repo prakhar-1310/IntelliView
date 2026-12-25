@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { useState } from "react";
-import { useActiveSessions, useCreateSession, useMyActiveSessions, useMyRecentSessions } from "../hooks/useSessions";
+import { useActiveSessionCount, useCreateSession, useMyActiveSessions, useMyRecentSessions } from "../hooks/useSessions";
 
 import Navbar from "../components/Navbar";
 import WelcomeSection from "../components/WelcomeSection";
@@ -21,7 +21,7 @@ function DashboardPage() {
 
   const createSessionMutation = useCreateSession();
 
-  const { data: activeSessionsData, isLoading: loadingActiveSessions } = useActiveSessions();
+  const { data: activeSessionsData, isLoading: loadingActiveSessions } = useActiveSessionCount();
   const { data: myActiveSessionsData } = useMyActiveSessions();
   const { data: recentSessionsData, isLoading: loadingRecentSessions } = useMyRecentSessions();
 

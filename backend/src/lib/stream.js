@@ -2,45 +2,30 @@ import { StreamChat } from "stream-chat";
 import { StreamClient } from "@stream-io/node-sdk";
 import { ENV } from "./env.js";
 
-const apiKey = ENV.STREAM_API_KEY;
-const apiSecret = ENV.STREAM_API_SECRET;
+const { STREAM_API_KEY, STREAM_API_SECRET } = ENV;
 
-if (!apiKey || !apiSecret) {
+if (!STREAM_API_KEY || !STREAM_API_SECRET) {
   console.error("STREAM_API_KEY or STREAM_API_SECRET is missing");
 }
 
-export const chatClient = StreamChat.getInstance(apiKey, apiSecret); // will be used for chat features
-export const streamClient = new StreamClient(apiKey, apiSecret); // will be used for video calls
+export const chatClient = StreamChat.getInstance(STREAM_API_KEY, STREAM_API_SECRET);
+export const streamClient = new StreamClient(STREAM_API_KEY, STREAM_API_SECRET); // video calls
 
-export const upsertStreamUser = async (userData) => { // upset means create as well as update
+/** For steps that must not stop the rest when Stream has a problem: logs the error and goes on. */
+async function attempt(description, step) {
   try {
-    await chatClient.upsertUser(userData);
+    await step();
   } catch (error) {
-    console.error("Error upserting Stream user:", error);
+    console.error(`Stream could not ${description}:`, error.message);
   }
-};
+}
 
-export const deleteStreamUser = async (userId) => {
-  try {
-    await chatClient.deleteUser(userId);
-    console.log("Stream user deleted successfully:", userId);
-  } catch (error) {
-    console.error("Error deleting the Stream user:", error);
-  }
-};
+export const upsertStreamUser = (user) => attempt("save the user", () => chatClient.upsertUser(user));
 
-// Deletes the video call and chat channel. Stream errors are logged, not thrown, because
-// a missing call or channel must never stop a session from being closed.
+export const deleteStreamUser = (userId) => attempt("delete the user", () => chatClient.deleteUser(userId));
+
+/** Deletes a session's video call and chat. A session can be closed even if these are missing. */
 export async function deleteStreamResources(callId) {
-  try {
-    await streamClient.video.call("default", callId).delete({ hard: true });
-  } catch (err) {
-    console.log("Error deleting Stream call:", err.message);
-  }
-
-  try {
-    await chatClient.channel("messaging", callId).delete();
-  } catch (err) {
-    console.log("Error deleting Stream channel:", err.message);
-  }
+  await attempt("delete the call", () => streamClient.video.call("default", callId).delete({ hard: true }));
+  await attempt("delete the chat", () => chatClient.channel("messaging", callId).delete());
 }

@@ -8,7 +8,7 @@ const encoder = new TextEncoder();
 const jsonBytes = (text) => encoder.encode(JSON.stringify(text)).length;
 
 /** Splits text into pieces that each fit in one message. Always returns at least one. */
-export function splitIntoParts(text, maxBytes = MAX_PART_BYTES) {
+function splitIntoParts(text, maxBytes = MAX_PART_BYTES) {
   const parts = [];
   let part = "";
   let size = 2; // the quotes around the JSON string

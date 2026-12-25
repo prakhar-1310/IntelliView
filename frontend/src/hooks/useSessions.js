@@ -2,124 +2,62 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { sessionApi } from "../api/sessions";
 
-export const useCreateSession = () => {
-  const result = useMutation({
-    mutationKey: ["createSession"],
-    mutationFn: sessionApi.createSession,
-    onSuccess: () => toast.success("Session created successfully!"),
-    onError: (error) => toast.error(error.response?.data?.message || "Failed to create room"),
+const REFRESH_MS = 5000;
+
+const useSessionMutation = (mutationFn, successMessage, errorMessage, options) =>
+  useMutation({
+    mutationFn,
+    onSuccess: () => toast.success(successMessage),
+    onError: (error) => toast.error(error.response?.data?.message || errorMessage),
+    ...options,
   });
 
-  return result;
-};
+export const useActiveSessionCount = () =>
+  useQuery({ queryKey: ["activeSessions"], queryFn: sessionApi.getActiveSessionCount });
 
-export const useActiveSessions = () => {
-  const result = useQuery({
-    queryKey: ["activeSessions"],
-    queryFn: sessionApi.getActiveSessions,
-  });
+export const useMyActiveSessions = () =>
+  useQuery({ queryKey: ["myActiveSessions"], queryFn: sessionApi.getMyActiveSessions });
 
-  return result;
-};
+export const useMyRecentSessions = () =>
+  useQuery({ queryKey: ["myRecentSessions"], queryFn: sessionApi.getMyRecentSessions });
 
-export const useMyActiveSessions = () => {
-  const result = useQuery({
-    queryKey: ["myActiveSessions"],
-    queryFn: sessionApi.getMyActiveSessions,
-  });
-
-  return result;
-};
-
-export const useMyRecentSessions = () => {
-  const result = useQuery({
-    queryKey: ["myRecentSessions"],
-    queryFn: sessionApi.getMyRecentSessions,
-  });
-
-  return result;
-};
-
-export const useSessionById = (id) => {
-  const result = useQuery({
+export const useSessionById = (id) =>
+  useQuery({
     queryKey: ["session", id],
     queryFn: () => sessionApi.getSessionById(id),
-    enabled: !!id,
-    // check every 5 seconds whether the session changed, unless it could not be opened at all
-    refetchInterval: (query) => (query.state.data || query.state.status !== "error" ? 5000 : false),
+    // keep checking whether the session changed, unless it could not be opened at all
+    refetchInterval: (query) => (query.state.data || query.state.status !== "error" ? REFRESH_MS : false),
     retry: (failureCount, error) => error.response?.status !== 404 && failureCount < 3,
   });
 
-  return result;
-};
-
-export const useJoinSession = () => {
-  const result = useMutation({
-    mutationKey: ["joinSession"],
-    mutationFn: sessionApi.joinSession,
-    onSuccess: () => toast.success("Joined session successfully!"),
-    onError: (error) => toast.error(error.response?.data?.message || "Failed to join session"),
-  });
-
-  return result;
-};
-
-export const useJoinSessionByCode = () => {
-  const result = useMutation({
-    mutationKey: ["joinSessionByCode"],
-    mutationFn: (data) => sessionApi.joinSessionByCode(data.code),
-    onSuccess: () => toast.success("Joined session successfully!"),
-    onError: (error) => toast.error(error.response?.data?.message || "Failed to join session"),
-  });
-
-  return result;
-};
-
-export const useEndSession = () => {
-  const result = useMutation({
-    mutationKey: ["endSession"],
-    mutationFn: sessionApi.endSession,
-    onSuccess: () => toast.success("Session ended successfully!"),
-    onError: (error) => toast.error(error.response?.data?.message || "Failed to end session"),
-  });
-
-  return result;
-};
-
-export const useLeaveSession = () => {
-  const result = useMutation({
-    mutationKey: ["leaveSession"],
-    mutationFn: sessionApi.leaveSession,
-    onSuccess: () => toast.success("Left session successfully!"),
-    onError: (error) => toast.error(error.response?.data?.message || "Failed to leave session"),
-  });
-
-  return result;
-};
-
-export const useAdminActiveSessions = () => {
-  const result = useQuery({
+export const useAdminActiveSessions = () =>
+  useQuery({
     queryKey: ["adminActiveSessions"],
     queryFn: sessionApi.getAdminActiveSessions,
-    refetchInterval: 5000, // poll every 5 seconds for live status
+    refetchInterval: REFRESH_MS,
   });
 
-  return result;
-};
+export const useCreateSession = () =>
+  useSessionMutation(sessionApi.createSession, "Session created successfully!", "Failed to create room");
+
+export const useJoinSession = () =>
+  useSessionMutation(sessionApi.joinSession, "Joined session successfully!", "Failed to join session");
+
+export const useJoinSessionByCode = () =>
+  useSessionMutation(sessionApi.joinSessionByCode, "Joined session successfully!", "Failed to join session");
+
+export const useEndSession = () =>
+  useSessionMutation(sessionApi.endSession, "Session ended successfully!", "Failed to end session");
+
+export const useLeaveSession = () =>
+  useSessionMutation(sessionApi.leaveSession, "Left session successfully!", "Failed to leave session");
 
 export const useAdminCancelSession = () => {
   const queryClient = useQueryClient();
-  const result = useMutation({
-    mutationKey: ["adminCancelSession"],
-    mutationFn: sessionApi.cancelSessionAdmin,
-    onSuccess: (data) => {
-      toast.success(data.message || "Session cancelled by admin!");
-      queryClient.invalidateQueries({ queryKey: ["adminActiveSessions"] });
-      queryClient.invalidateQueries({ queryKey: ["activeSessions"] });
-      queryClient.invalidateQueries({ queryKey: ["myActiveSessions"] });
-    },
-    onError: (error) => toast.error(error.response?.data?.message || "Failed to cancel session"),
-  });
-
-  return result;
-};
+  return useSessionMutation(
+    sessionApi.cancelSessionAdmin,
+    "Session cancelled by admin successfully",
+    "Failed to cancel session",
+    { onSettled: () => queryClient.invalidateQueries({ queryKey: ["adminActiveSessions"] }) }
+  );
+};

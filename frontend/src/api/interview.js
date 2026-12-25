@@ -1,27 +1,17 @@
 import axiosInstance from "../lib/axios";
 
+const data = (request) => request.then((response) => response.data);
+
 export const interviewApi = {
-  // Generate AI interview questions
   generateQuestions: ({ topic, difficulty, count }) =>
-    axiosInstance
-      .post("/grok/interview/questions", { topic, difficulty, count })
-      .then((r) => r.data),
+    data(axiosInstance.post("/grok/interview/questions", { topic, difficulty, count })),
 
-  // Evaluate all Q&A pairs and return full report
   evaluateAnswers: ({ topic, difficulty, questionsAndAnswers, videoFrames }) =>
-    axiosInstance
-      .post("/grok/interview/evaluate", { topic, difficulty, questionsAndAnswers, videoFrames })
-      .then((r) => r.data),
+    data(axiosInstance.post("/grok/interview/evaluate", { topic, difficulty, questionsAndAnswers, videoFrames })),
 
-  // Save completed interview to MongoDB
-  saveReport: (data) =>
-    axiosInstance.post("/interview/save", data).then((r) => r.data),
+  saveReport: (report) => data(axiosInstance.post("/interview/save", report)),
 
-  // Get current user's interview history
-  getHistory: () =>
-    axiosInstance.get("/interview/history").then((r) => r.data),
+  getHistory: () => data(axiosInstance.get("/interview/history")),
 
-  // Get a specific past interview by ID
-  getById: (id) =>
-    axiosInstance.get(`/interview/${id}`).then((r) => r.data),
+  getById: (id) => data(axiosInstance.get(`/interview/${id}`)),
 };

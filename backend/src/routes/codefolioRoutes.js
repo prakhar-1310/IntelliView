@@ -1,20 +1,12 @@
-import express from 'express';
-import { getPlatformStats, getAllPlatformStats, saveUsernames, getUsernames } from '../controllers/codefolioController.js';
-import { protectRoute } from '../middleware/protectRoute.js';
+import express from "express";
+import { getPlatformStats, getUsernames, saveUsernames } from "../controllers/codefolioController.js";
+import { protectRoute } from "../middleware/protectRoute.js";
 
 const router = express.Router();
 router.use(protectRoute);
 
-// Get stats for a specific platform
-router.get('/platform', getPlatformStats);
-
-// Get stats for all platforms
-router.post('/all', getAllPlatformStats);
-
-// Save CodeFolio usernames
-router.post('/usernames', saveUsernames);
-
-// Get CodeFolio usernames
-router.get('/usernames', getUsernames);
+router.get("/platform", getPlatformStats);
+router.get("/usernames", getUsernames);
+router.post("/usernames", saveUsernames);
 
 export default router;
