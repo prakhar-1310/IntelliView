@@ -39,11 +39,13 @@ function useStreamClient({ callId, status, role }) {
       if (cancelled) return;
 
       try {
-        const { token, userId, userName, userImage } = await sessionApi.getStreamToken();
+        const { userId, userName, userImage } = await sessionApi.getStreamToken();
         if (cancelled) return;
+        // tokens expire after an hour; the clients call this whenever they need a new one
+        const tokenProvider = async () => (await sessionApi.getStreamToken()).token;
         const streamUser = { id: userId, name: userName, image: userImage };
 
-        const client = await initializeStreamClient(streamUser, token);
+        const client = await initializeStreamClient(streamUser, tokenProvider);
         videoCall = client.call("default", callId);
 
         if (role === "observer") {
@@ -58,7 +60,7 @@ function useStreamClient({ callId, status, role }) {
         setCall(videoCall);
 
         chatClientInstance = StreamChat.getInstance(process.env.NEXT_PUBLIC_STREAM_API_KEY);
-        await chatClientInstance.connectUser(streamUser, token);
+        await chatClientInstance.connectUser(streamUser, tokenProvider);
         if (cancelled) return;
         setChatClient(chatClientInstance);
 

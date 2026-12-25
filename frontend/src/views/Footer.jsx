@@ -2,9 +2,9 @@ import { FaLinkedin, FaGithub } from "react-icons/fa6";
 import { SiGmail } from "react-icons/si";
 
 const socials = [
-  { Icon: FaLinkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/prakhar-shahi1310/" },
-  { Icon: FaGithub, label: "GitHub", href: "https://github.com/prakhar-1310" },
-  { Icon: SiGmail, label: "Gmail", href: "mailto:prakharshahi9935@gmail.com" },
+  { icon: <FaLinkedin />, label: "LinkedIn", href: "https://www.linkedin.com/in/prakhar-shahi1310/" },
+  { icon: <FaGithub />, label: "GitHub", href: "https://github.com/prakhar-1310" },
+  { icon: <SiGmail />, label: "Gmail", href: "mailto:prakharshahi9935@gmail.com" },
 ];
 
 export default function Footer() {
@@ -35,7 +35,7 @@ export default function Footer() {
 
           {/* RIGHT: SOCIAL LINKS */}
           <div className="flex gap-4 text-lg">
-            {socials.map(({ Icon, label, href }) => (
+            {socials.map(({ icon, label, href }) => (
               <a
                 key={label}
                 href={href}
@@ -44,7 +44,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="text-gray-900/60 hover:text-primary transition-colors duration-200"
               >
-                <Icon />
+                {icon}
               </a>
             ))}
           </div>

@@ -1,5 +1,8 @@
-import { chatClient, streamClient } from "../lib/stream.js";
+import mongoose from "mongoose";
+import { chatClient, deleteStreamResources, streamClient } from "../lib/stream.js";
+import Problem from "../models/Problem.js";
 import Session from "../models/Session.js";
+import { visibleTo } from "./problemController.js";
 
 // Generate unique 8-character session code
 function generateSessionCode() {
@@ -24,31 +27,20 @@ async function getUniqueSessionCode() {
   return code;
 }
 
-// Deletes the video call and chat channel. Stream errors are logged, not thrown, because
-// a missing call or channel must never stop a session from being closed.
-async function deleteStreamResources(callId) {
-  try {
-    await streamClient.video.call("default", callId).delete({ hard: true });
-  } catch (err) {
-    console.log("Error deleting Stream call:", err.message);
-  }
-
-  try {
-    await chatClient.channel("messaging", callId).delete();
-  } catch (err) {
-    console.log("Error deleting Stream channel:", err.message);
-  }
-}
-
 export async function createSession(req, res) {
   try {
-    const { problem, difficulty } = req.body;
+    const { problemId } = req.body;
     const userId = req.user._id;
     const clerkId = req.user.clerkId;
 
-    if (!problem || !difficulty) {
-      return res.status(400).json({ message: "Problem and difficulty are required" });
+    const chosenProblem =
+      mongoose.isValidObjectId(problemId) &&
+      (await Problem.findOne({ _id: problemId, ...visibleTo(req.user) }));
+    if (!chosenProblem) {
+      return res.status(400).json({ message: "Please choose a problem" });
     }
+    const problem = chosenProblem.title;
+    const difficulty = chosenProblem.difficulty.toLowerCase();
 
     // Check if user already has an active session as host
     const existingSession = await Session.findOne({ 
@@ -67,7 +59,7 @@ export async function createSession(req, res) {
     const sessionCode = await getUniqueSessionCode();
 
     // create session in db
-    const session = await Session.create({ problem, difficulty, host: userId, callId, sessionCode });
+    const session = await Session.create({ problem, problemId, difficulty, host: userId, callId, sessionCode });
 
     try {
       // create stream video call
@@ -116,11 +108,12 @@ export async function getMyActiveSessions(req, res) {
   try {
     const userId = req.user._id;
 
-    // get active sessions where user is the host
+    // sessions the user hosts or takes part in, so both can rejoin after closing the tab
     const sessions = await Session.find({
-      host: userId,
       status: "active",
+      $or: [{ host: userId }, { participant: userId }],
     })
+      .populate("host", "name profileImage clerkId")
       .populate("participant", "name profileImage email clerkId")
       .sort({ createdAt: -1 });
 
@@ -154,9 +147,12 @@ export async function getSessionById(req, res) {
   try {
     const { id } = req.params;
 
-    const session = await Session.findById(id)
-      .populate("host", "name email profileImage clerkId")
-      .populate("participant", "name email profileImage clerkId");
+    const session =
+      mongoose.isValidObjectId(id) &&
+      (await Session.findById(id)
+        .populate("host", "name email profileImage clerkId")
+        .populate("participant", "name email profileImage clerkId")
+        .populate("problemId"));
 
     if (!session) return res.status(404).json({ message: "Session not found" });
 

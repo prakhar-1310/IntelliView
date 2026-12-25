@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageLayout from "../components/PageLayout";
 
-import { PROBLEMS } from "../data/problems";
 import { BookOpenIcon, ChevronRightIcon, EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { getDifficultyBadgeClass } from "../lib/utils";
-import { useUser } from "@clerk/nextjs";
-import { isAdmin } from "../lib/admin";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { problemApi } from "../api/problems";
 import { useState, useEffect } from "react";
@@ -16,7 +14,7 @@ import toast from "react-hot-toast";
 
 
 function ProblemsPage() {
-  const { user } = useUser();
+  const { isAdmin } = useIsAdmin();
   const router = useRouter();
   const [allProblems, setAllProblems] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -41,14 +39,12 @@ function ProblemsPage() {
     },
   });
   
-  // Combine static problems with database problems
+  // Number the problems
   useEffect(() => {
-    const staticProblems = Object.values(PROBLEMS);
-    const dynamicProblems = dbProblems?.problems || [];
-    const combined = [...staticProblems, ...dynamicProblems];
+    const problems = dbProblems?.problems || [];
     
     // Add sequence number but keep original ID
-    const problemsWithSequence = combined.map((problem, index) => ({
+    const problemsWithSequence = problems.map((problem, index) => ({
       ...problem,
       sequenceNumber: index + 1,
     }));
@@ -103,7 +99,7 @@ function ProblemsPage() {
       title="Practice Problems"
       subtitle="Sharpen your coding skills with these curated problems"
       actions={
-        isAdmin(user) && (
+        isAdmin && (
           <Link href="/add-problem" className="ui-btn ui-btn-primary">
             <PlusIcon className="size-4" />
             Add Problem
@@ -179,7 +175,7 @@ function ProblemsPage() {
                 </div>
                 {/* RIGHT SIDE */}
                 <div className="flex items-center gap-2">
-                  {isAdmin(user) && (
+                  {isAdmin && (
                     <>
                       <button 
                         className="p-2 hover:bg-black/5 rounded transition-all"

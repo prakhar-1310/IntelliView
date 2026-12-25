@@ -1,7 +1,7 @@
 import { ArrowRightIcon, Code2Icon, UsersIcon, ClockIcon } from "lucide-react";
 import { getDifficultyBadgeClass } from "../lib/utils";
 
-function OngoingSession({ session, onRejoin, isLoading }) {
+function OngoingSession({ session, isHost, onRejoin }) {
   if (!session) return null;
 
   const participantCount = session.participant ? 2 : 1;
@@ -13,7 +13,9 @@ function OngoingSession({ session, onRejoin, isLoading }) {
         <div className="size-10 bg-primary rounded-full flex items-center justify-center">
           <ClockIcon className="size-5 text-white" />
         </div>
-        <h2 className="ui-card-title">Ongoing Session</h2>
+        <h2 className="ui-card-title">
+          {isHost ? "Ongoing Session" : `Ongoing Session with ${session.host?.name || "the host"}`}
+        </h2>
       </div>
 
       <div className="bg-cream border border-black/5 rounded-lg p-4">
@@ -53,6 +55,7 @@ function OngoingSession({ session, onRejoin, isLoading }) {
         </div>
 
         {/* Session Code Info */}
+        {isHost && (
         <div className="bg-white border border-black/5 rounded-lg p-3 mb-4">
           <p className="text-xs text-gray-600 font-medium mb-2">Session Code (Share with others)</p>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -62,15 +65,15 @@ function OngoingSession({ session, onRejoin, isLoading }) {
             <span className="text-xs text-gray-500">Share this code with your session partner</span>
           </div>
         </div>
+        )}
 
         {/* Action Button */}
         <button
           onClick={onRejoin}
-          disabled={isLoading}
           className="ui-btn ui-btn-primary w-full"
         >
           <ArrowRightIcon className="size-5" />
-          {isLoading ? "Rejoining..." : "Rejoin Session"}
+          Rejoin Session
         </button>
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
 import User from "../models/User.js";
-import { deleteStreamUser, upsertStreamUser } from "./stream.js";
+import { deleteStreamUser } from "./stream.js";
+import { saveUser } from "./users.js";
 
 export const inngest = new Inngest({ id: "intelliview" });
 
@@ -11,23 +12,16 @@ const syncUser = inngest.createFunction(
   async ({ event }) => {
     await connectDB();
 
-    const { id, email_addresses, first_name, last_name, image_url } = event.data;
+    const { id, email_addresses, primary_email_address_id, first_name, last_name, image_url } = event.data;
+    const email = email_addresses.find((e) => e.id === primary_email_address_id) ?? email_addresses[0];
 
-    const email = email_addresses[0]?.email_address;
-    const newUser = {
+    await saveUser({
       clerkId: id,
-      email,
-      name: `${first_name || ""} ${last_name || ""}`.trim() || email?.split("@")[0] || "User",
+      email: email?.email_address,
+      emailVerified: email?.verification?.status === "verified",
+      firstName: first_name,
+      lastName: last_name,
       profileImage: image_url,
-    };
-
-    // Upsert so that retries succeed and an incomplete record for this user gets repaired
-    await User.findOneAndUpdate({ clerkId: id }, { $set: newUser }, { upsert: true, runValidators: true });
-
-    await upsertStreamUser({
-      id: newUser.clerkId.toString(),
-      name: newUser.name,
-      image: newUser.profileImage,
     });
 
     // try to implement welcome email functionality

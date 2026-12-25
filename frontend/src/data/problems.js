@@ -1,5 +1,3 @@
-export const PROBLEMS = {};
-
 export const LANGUAGE_CONFIG = {
   python: {
     name: "Python",

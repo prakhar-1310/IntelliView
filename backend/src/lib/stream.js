@@ -15,7 +15,6 @@ export const streamClient = new StreamClient(apiKey, apiSecret); // will be used
 export const upsertStreamUser = async (userData) => { // upset means create as well as update
   try {
     await chatClient.upsertUser(userData);
-    console.log("Stream user upserted successfully:", userData);
   } catch (error) {
     console.error("Error upserting Stream user:", error);
   }
@@ -29,3 +28,19 @@ export const deleteStreamUser = async (userId) => {
     console.error("Error deleting the Stream user:", error);
   }
 };
+
+// Deletes the video call and chat channel. Stream errors are logged, not thrown, because
+// a missing call or channel must never stop a session from being closed.
+export async function deleteStreamResources(callId) {
+  try {
+    await streamClient.video.call("default", callId).delete({ hard: true });
+  } catch (err) {
+    console.log("Error deleting Stream call:", err.message);
+  }
+
+  try {
+    await chatClient.channel("messaging", callId).delete();
+  } catch (err) {
+    console.log("Error deleting Stream channel:", err.message);
+  }
+}

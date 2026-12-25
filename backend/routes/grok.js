@@ -3,10 +3,11 @@ import express from 'express';
 import axios from 'axios';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { protectRoute } from "../src/middleware/protectRoute.js";
+import { rateLimit } from "../src/middleware/rateLimit.js";
 const router = express.Router();
 
-// These endpoints spend our AI quota, so they are for signed-in users only
-router.use(protectRoute);
+// These endpoints spend our AI quota: signed-in users only, with a limit for each of them
+router.use(protectRoute, rateLimit({ max: 40, windowMs: 60 * 60_000 }));
 
 // Load Grok API key from environment
 const GROK_API_KEY = process.env.GROK_API_KEY;
@@ -15,16 +16,18 @@ const GROK_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 // Groq counts prompt + max_tokens against a per-minute limit that can be as low as 8K,
 // so grow the reply with the number of questions but keep the whole request under it.
 const REQUEST_TOKEN_BUDGET = 7500;
+const MAX_INPUT_CHARS = 12_000;
+const MAX_QUESTIONS = 10;
 const replyTokens = (wanted, prompt) =>
   Math.max(1500, Math.min(wanted, REQUEST_TOKEN_BUDGET - Math.ceil(prompt.length / 3.5)));
 
 router.post('/hint', async (req, res) => {
-  const { prompt } = req.body;
-  if (!prompt) return res.status(400).json({ error: 'Prompt is required' });
+  const { description } = req.body;
+  if (!description) return res.status(400).json({ error: 'Description is required' });
   if (!GROK_API_KEY) return res.status(500).json({ error: 'Grok API key not set' });
 
   // Ask for 3 hints in a single request (if supported by API)
-  const multiHintPrompt = `${prompt}\n\nGenerate 3 progressively more detailed hints. Format your response as:\nHint 1: ...\nHint 2: ...\nHint 3: ...`;
+  const multiHintPrompt = `Give helpful hints for the following coding problem. Do not give the answer.\n\nDescription:\n${String(description).slice(0, MAX_INPUT_CHARS)}\n\nGenerate 3 progressively more detailed hints. Format your response as:\nHint 1: ...\nHint 2: ...\nHint 3: ...`;
 
   try {
     const response = await axios.post(
@@ -71,6 +74,40 @@ router.post('/hint', async (req, res) => {
   }
 });
 
+// ── CODE REVIEW (the Debug button) ───────────────────────────────────────────
+router.post('/debug', async (req, res) => {
+  const { code, language, description } = req.body;
+  if (!code?.trim()) return res.status(400).json({ error: 'Write some code first' });
+  if (!GROK_API_KEY) return res.status(500).json({ error: 'Grok API key not set' });
+
+  const prompt = `You are reviewing a ${language} solution to a coding problem.
+${description ? `\nProblem:\n${String(description).slice(0, 4000)}\n` : ''}
+Code:
+${String(code).slice(0, MAX_INPUT_CHARS)}
+
+List the mistakes and explain briefly why each one is wrong, then give the corrected code.
+If the code is correct, say so. Write plain text without Markdown formatting.`;
+
+  try {
+    const response = await axios.post(GROK_API_URL, {
+      model: 'openai/gpt-oss-120b',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: replyTokens(3000, prompt),
+      reasoning_effort: 'low',
+      temperature: 0.2,
+    }, {
+      headers: { Authorization: `Bearer ${GROK_API_KEY}`, 'Content-Type': 'application/json' },
+    });
+
+    const analysis = response.data.choices?.[0]?.message?.content?.trim();
+    if (!analysis) throw new Error('The AI returned an empty answer');
+    res.json({ analysis });
+  } catch (err) {
+    console.error('Code review error:', err.response?.data || err.message);
+    res.status(500).json({ error: 'Failed to analyze code' });
+  }
+});
+
 // ── CUSTOM PROBLEM GENERATION ────────────────────────────────────────────────
 router.post('/problem/generate', async (req, res) => {
   const { topic, difficulty } = req.body;
@@ -97,6 +134,7 @@ The JSON object must perfectly match this structure (use real problem content):
       "output": "Example output",
       "explanation": "Example explanation"
     }
+  ],
   "constraints": ["Constraint 1", "Constraint 2"],
   "starterCode": {
     "python": "def solve(nums):\\n    pass\\n\\nif __name__ == '__main__':\\n    # You can add test cases here\\n    print(solve([1, 2, 3]))",
@@ -146,8 +184,9 @@ The JSON object must perfectly match this structure (use real problem content):
 
 // ── MOCK INTERVIEW: Question Generation ──────────────────────────────────────
 router.post('/interview/questions', async (req, res) => {
-  const { topic, difficulty, count } = req.body;
-  if (!topic || !difficulty || !count) {
+  const { topic, difficulty } = req.body;
+  const count = Math.min(Math.trunc(Number(req.body.count)) || 0, MAX_QUESTIONS);
+  if (!topic || !difficulty || count < 1) {
     return res.status(400).json({ error: 'Topic, difficulty, and count are required' });
   }
   if (!GROK_API_KEY) return res.status(500).json({ error: 'Grok API key not set' });
@@ -174,7 +213,7 @@ Rules:
     const response = await axios.post(GROK_API_URL, {
       model: 'openai/gpt-oss-120b',
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: replyTokens(1500 + 300 * Number(count), prompt),
+      max_tokens: replyTokens(1500 + 300 * count, prompt),
       reasoning_effort: 'low',
       temperature: 0.7,
     }, {
@@ -277,6 +316,11 @@ Return exactly and ONLY a JSON object (no markdown, no extra text) with this str
     const content = response.data.choices?.[0]?.message?.content?.trim() || '';
     const jsonStr = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
     const evaluation = JSON.parse(jsonStr);
+
+    // the AI sometimes leaves the allowed range, and the report could then not be saved
+    const clamp = (value, max) => Math.min(max, Math.max(0, Math.round(Number(value)) || 0));
+    evaluation.overallScore = clamp(evaluation.overallScore, 100);
+    evaluation.questionAnalysis = (evaluation.questionAnalysis || []).map((qa) => ({ ...qa, score: clamp(qa.score, 10) }));
 
     if (visualResult) {
       evaluation.visualAnalysis = visualResult;

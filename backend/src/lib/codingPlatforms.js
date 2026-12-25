@@ -115,15 +115,15 @@ const getLeetCodeStats = async (username) => {
 const getCodeForcesStats = async (username) => {
   try {
     const userResponse = await axios.get(
-      `https://codeforces.com/api/user.info?handles=${username}`
+      `https://codeforces.com/api/user.info?handles=${encodeURIComponent(username)}`
     );
     
     const ratingResponse = await axios.get(
-      `https://codeforces.com/api/user.rating?handle=${username}`
+      `https://codeforces.com/api/user.rating?handle=${encodeURIComponent(username)}`
     );
     
     const statusResponse = await axios.get(
-      `https://codeforces.com/api/user.status?handle=${username}&from=1&count=10000`
+      `https://codeforces.com/api/user.status?handle=${encodeURIComponent(username)}&from=1&count=10000`
     );
 
     const user = userResponse.data.result[0];
@@ -155,6 +155,7 @@ const getCodeForcesStats = async (username) => {
       contests: contests.length,
       problemsSolved: solvedProblems.size,
       activeDays: activeDays.size,
+      activeDates: [...activeDays],
     };
   } catch (error) {
     console.error('CodeForces API Error:', error);
@@ -168,7 +169,7 @@ const getCodeChefStats = async (username) => {
     // CodeChef API requires authentication
     // This is a placeholder - actual implementation would need API key
     const response = await axios.get(
-      `https://codechef.com/api/contests/${username}`,
+      `https://codechef.com/api/contests/${encodeURIComponent(username)}`,
       { timeout: 5000 }
     );
     return response.data;
@@ -182,7 +183,7 @@ const getCodeChefStats = async (username) => {
 const getGeeksforGeeksStats = async (username) => {
   try {
     const response = await axios.get(
-      `https://auth.geeksforgeeks.org/user/${username}/profile`,
+      `https://auth.geeksforgeeks.org/user/${encodeURIComponent(username)}/profile`,
       { timeout: 5000 }
     );
     return response.data;

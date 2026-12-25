@@ -12,8 +12,8 @@ import {
   TrophyIcon,
   XIcon,
 } from "lucide-react";
-import { UserButton, useUser } from "@clerk/nextjs";
-import { isAdmin } from "../lib/admin";
+import { UserButton } from "@clerk/nextjs";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 
 // `match` lists the paths that belong to a section, so its link stays highlighted there
 const LINKS = [
@@ -29,10 +29,10 @@ const ADMIN_LINK = { to: "/admin/sessions", label: "Admin", icon: ShieldAlertIco
 
 function Navbar() {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { isAdmin } = useIsAdmin();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const links = isAdmin(user) ? [...LINKS, ADMIN_LINK] : LINKS;
+  const links = isAdmin ? [...LINKS, ADMIN_LINK] : LINKS;
 
   const renderLink = ({ to, label, icon, match }) => {
     const Icon = icon;

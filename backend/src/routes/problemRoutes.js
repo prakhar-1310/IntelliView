@@ -6,8 +6,8 @@ import { createProblem, getProblems, deleteProblem, updateProblem, getProblemByI
 const router = express.Router();
 
 router.post("/", protectRoute, createProblem);
-router.get("/", getProblems);
-router.get("/:id", getProblemById);
+router.get("/", protectRoute, getProblems);
+router.get("/:id", protectRoute, getProblemById);
 router.put("/:id", protectRoute, requireAdmin, updateProblem);
 router.delete("/:id", protectRoute, requireAdmin, deleteProblem);
 
