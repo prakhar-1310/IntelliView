@@ -2,7 +2,9 @@ const { env } = process;
 
 /** @type {import('next').NextConfig} */
 export default {
-  agentRules: false, // do not generate an AGENTS.md file
+  // do not generate an AGENTS.md file
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 
   // The app lives in a subfolder of the repo; without this Next.js may pick the wrong root
   turbopack: { root: import.meta.dirname },

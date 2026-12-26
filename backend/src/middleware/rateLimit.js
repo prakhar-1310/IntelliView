@@ -1,3 +1,9 @@
+function describeWait(seconds) {
+  if (seconds < 120) return `${seconds} seconds`;
+  if (seconds < 120 * 60) return `${Math.ceil(seconds / 60)} minutes`;
+  return `${Math.ceil(seconds / 3600)} hours`;
+}
+
 // Per-user, in-memory limit. Use after protectRoute. Counts reset when the server restarts.
 export const rateLimit = ({ max, windowMs }) => {
   const hits = new Map();
@@ -19,8 +25,9 @@ export const rateLimit = ({ max, windowMs }) => {
 
     if (++entry.count > max) {
       const seconds = Math.ceil((entry.start + windowMs - now) / 1000);
+      const wait = describeWait(seconds);
       res.set("Retry-After", String(seconds));
-      return res.status(429).json({ success: false, error: `Too many requests. Try again in ${seconds}s.` });
+      return res.status(429).json({ success: false, error: `Too many requests. Try again in ${wait}.` });
     }
     next();
   };

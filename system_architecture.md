@@ -19,7 +19,8 @@ flowchart LR
     CLERK["Clerk<br/>login"]
     STREAM["Stream<br/>video and chat"]
     INNGEST["Inngest<br/>background events"]
-    OTHER["Groq, Gemini, Wandbox,<br/>YouTube, LeetCode, Codeforces"]
+    COMPILER["Our compiler service<br/>(Vercel)"]
+    OTHER["Groq, Gemini, YouTube,<br/>LeetCode, Codeforces"]
 
     BROWSER --> NEXT
     BROWSER --> EXPRESS
@@ -28,6 +29,7 @@ flowchart LR
     EXPRESS --> DB
     EXPRESS --> CLERK
     EXPRESS --> STREAM
+    EXPRESS --> COMPILER
     EXPRESS --> OTHER
     CLERK --> INNGEST --> EXPRESS
 ```
@@ -47,6 +49,8 @@ backend/src/
 ├── models/           MongoDB collections
 ├── middleware/       Login, admin check, rate limit, error handling
 └── lib/              External services and shared logic
+
+compiler/             Separate service that runs code, with its own README
 
 frontend/src/
 ├── app/              One folder per URL; (protected)/ needs login
@@ -117,7 +121,7 @@ Every endpoint needs a login, except `/api/inngest`, which checks Inngest's sign
 ### Everything else
 | Method | Endpoint | What |
 |---|---|---|
-| POST | `/api/execute` | Run code. 10 runs per minute per user |
+| POST | `/api/execute` | Run code. 10 runs per minute and 100 per day, per user |
 | POST | `/api/interview/save` | Save a mock interview report |
 | GET | `/api/interview/history` | My last 20 reports |
 | GET | `/api/interview/:id` | One of my reports |
@@ -164,10 +168,11 @@ sequenceDiagram
 - **Forgotten rooms** are closed after 24 hours ([sessionCleanup.js](backend/src/lib/sessionCleanup.js)).
 
 ### Running code
-Code is never run on our server. [wandbox.js](backend/src/lib/wandbox.js) sends it to
-[Wandbox](https://wandbox.org), a free online sandbox, for Python 3.12, Java 21 and C++ (GCC 13).
-A run often takes 5 to 25 seconds and stops after 45. The browser then compares the output with the
-problem's expected output, ignoring differences in spacing.
+Code is never run on this server. [compiler.js](backend/src/lib/compiler.js) sends it with a key to our own
+[compiler service](compiler/README.md) on Vercel. For each run, that service starts a new, empty sandbox with
+Python 3.14, Java 21 and C++20, without internet access, and deletes it afterwards. A run usually takes 1 to 3 seconds
+and stops after 10. The browser then compares the output with the problem's expected output, ignoring differences in
+spacing.
 
 ### Mock interviews
 Groq writes the questions. The browser records the camera, takes up to 5 small pictures and turns speech
@@ -206,14 +211,15 @@ erDiagram
 | Groq | AI text | `GROK_API_KEY` (named "Grok" for historical reasons) |
 | Google Gemini | Camera feedback, optional | `GEMINI_API_KEY` |
 | YouTube | Help videos | `YOUTUBE_API_KEY` |
-| Wandbox, LeetCode, Codeforces, dev.to | Running code, statistics, contests, articles | No key needed |
+| Our compiler service | Running code | `COMPILER_URL`, `COMPILER_API_KEY` |
+| LeetCode, Codeforces, dev.to | Statistics, contests, articles | No key needed |
 
 All settings are listed in [backend/.env.example](backend/.env.example) and
 [frontend/.env.example](frontend/.env.example). Frontend settings are visible to everyone, so never put secrets there.
 
 ## 8. Known limits
 
-- **Wandbox is a free public service** without guarantees. When it is down, code cannot be run.
+- **Vercel's free plan allows 5,000 runs a month** for all users together. After that, code cannot be run until 30 days have passed.
 - **Rate limits count per server.** With more than one server, each would count separately.
 - **Problems are checked by comparing output**, not by running separate test cases.
 - **Joining by link needs no code.** Anyone signed in who has a room's link can take a free seat.

@@ -1,5 +1,5 @@
 import express from "express";
-import { isSupportedLanguage, runCode, RunnerUnavailableError } from "../lib/wandbox.js";
+import { isSupportedLanguage, runCode, RunnerUnavailableError } from "../lib/compiler.js";
 import { protectRoute } from "../middleware/protectRoute.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 
@@ -7,7 +7,13 @@ const router = express.Router();
 
 const MAX_SOURCE_BYTES = 50_000;
 
-router.post("/", protectRoute, rateLimit({ max: 10, windowMs: 60_000 }), async (req, res) => {
+// The compiler service has 5,000 free runs a month for everyone together
+const limits = [
+  rateLimit({ max: 10, windowMs: 60_000 }),
+  rateLimit({ max: 100, windowMs: 24 * 60 * 60_000 }),
+];
+
+router.post("/", protectRoute, limits, async (req, res) => {
   const { language, code } = req.body ?? {};
 
   if (typeof code !== "string" || !code.trim()) {
