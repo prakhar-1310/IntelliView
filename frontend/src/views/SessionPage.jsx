@@ -3,7 +3,7 @@
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { useEndSession, useJoinSession, useSessionById, useLeaveSession } from "../hooks/useSessions";
+import { useEndSession, useInviteToSession, useJoinSession, useSessionById, useLeaveSession } from "../hooks/useSessions";
 import { executeCode } from "../lib/executor";
 import Navbar from "../components/Navbar";
 import PageLayout from "../components/PageLayout";
@@ -11,9 +11,10 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { getDifficultyBadgeClass, normalizeOutput } from "../lib/utils";
 import { createCodeReceiver, createCodeSender, readCodeHistory, sendOutput } from "../lib/codeSync";
 import { sessionApi } from "../api/sessions";
-import { Loader2Icon, LogOutIcon, PhoneOffIcon, ShareIcon, CheckIcon } from "lucide-react";
+import { Loader2Icon, LogOutIcon, PhoneOffIcon, ShareIcon, CheckIcon, MailIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import CodeEditorPanel from "../components/CodeEditorPanel";
+import InviteModal from "../components/InviteModal";
 import OutputPanel from "../components/OutputPanel";
 import { useProblems } from "../hooks/useProblems";
 
@@ -37,12 +38,14 @@ function SessionPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [isAccepted, setIsAccepted] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
 
   const { data: sessionData, isLoading: loadingSession, error: sessionError, refetch } = useSessionById(id);
 
   const joinSessionMutation = useJoinSession();
   const endSessionMutation = useEndSession();
   const leaveSessionMutation = useLeaveSession();
+  const inviteMutation = useInviteToSession();
 
   const session = sessionData?.session;
 
@@ -243,6 +246,9 @@ function SessionPage() {
     }
   };
 
+  const handleInvite = (email) =>
+    inviteMutation.mutate({ id, email }, { onSuccess: () => setIsInviteOpen(false) });
+
   const handleCopySessionCode = () => {
     if (session?.sessionCode) {
       navigator.clipboard.writeText(session.sessionCode);
@@ -282,6 +288,13 @@ function SessionPage() {
   return (
     <div className="h-screen bg-cream flex flex-col">
       <Navbar />
+      {isInviteOpen && (
+        <InviteModal
+          onClose={() => setIsInviteOpen(false)}
+          onInvite={handleInvite}
+          isSending={inviteMutation.isPending}
+        />
+      )}
 
       {/* on small screens the panels stack and the page scrolls */}
       <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
@@ -340,6 +353,16 @@ function SessionPage() {
                                 {session?.sessionCode}
                               </>
                             )}
+                          </button>
+                        )}
+                        {isHost && session?.status === "active" && !session.participant && (
+                          <button
+                            onClick={() => setIsInviteOpen(true)}
+                            title="Send the join link by email"
+                            className="ui-btn ui-btn-outline px-3 py-2"
+                          >
+                            <MailIcon className="w-4 h-4" />
+                            Invite
                           </button>
                         )}
                         {isHost && session?.status === "active" && (

@@ -33,6 +33,10 @@
 - Your **LeetCode and Codeforces** statistics on one page
 - A profile card you can download or share
 
+### ✉️ Emails
+- Invite a candidate to your interview room by email
+- Get your mock interview report in your inbox
+
 ### 📚 And more
 - Upcoming Codeforces contests
 - Popular developer articles from dev.to
@@ -86,6 +90,7 @@
 | AI | Groq, and Google Gemini for camera feedback |
 | Running code | [Origin Compiler](https://github.com/prakhar-1310/OriginComplier), our own service on Vercel Sandbox |
 | Background events | Inngest |
+| Emails | Resend |
 | Hosting | Render |
 
 See [system_architecture.md](system_architecture.md) for how it all fits together, including every API endpoint.
@@ -94,7 +99,7 @@ See [system_architecture.md](system_architecture.md) for how it all fits togethe
 
 ## 💻 Run it on your computer
 
-You need **Node.js 20.11 or newer**, a MongoDB database, and free accounts at [Clerk](https://clerk.com), [Stream](https://getstream.io) and [Groq](https://console.groq.com). Gemini, YouTube and Inngest keys are optional. To run code you also need [Origin Compiler](https://github.com/prakhar-1310/OriginComplier), which is free on Vercel.
+You need **Node.js 20.11 or newer**, a MongoDB database, and free accounts at [Clerk](https://clerk.com), [Stream](https://getstream.io) and [Groq](https://console.groq.com). Gemini, YouTube, Inngest and Resend keys are optional. To run code you also need [Origin Compiler](https://github.com/prakhar-1310/OriginComplier), which is free on Vercel.
 
 **1. Get the code and install the packages**
 
@@ -128,7 +133,7 @@ One server runs both the website and the API. On Render, or a similar host:
 |---|---|
 | Build command | `npm run build` |
 | Start command | `npm start` |
-| Environment | Everything from both `.env.example` files, with `NODE_ENV=production` and `NEXT_PUBLIC_API_URL=/api` |
+| Environment | Everything from both `.env.example` files, with `NODE_ENV=production`, `NEXT_PUBLIC_API_URL=/api` and your website's address as `APP_URL` |
 
 ---
 

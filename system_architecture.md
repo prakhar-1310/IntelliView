@@ -20,6 +20,7 @@ flowchart LR
     STREAM["Stream<br/>video and chat"]
     INNGEST["Inngest<br/>background events"]
     COMPILER["Origin Compiler<br/>(Vercel)"]
+    RESEND["Resend<br/>emails"]
     OTHER["Groq, Gemini, YouTube,<br/>LeetCode, Codeforces"]
 
     BROWSER --> NEXT
@@ -30,6 +31,7 @@ flowchart LR
     EXPRESS --> CLERK
     EXPRESS --> STREAM
     EXPRESS --> COMPILER
+    EXPRESS --> RESEND
     EXPRESS --> OTHER
     CLERK --> INNGEST --> EXPRESS
 ```
@@ -92,6 +94,7 @@ Every endpoint needs a login, except `/api/inngest`, which checks Inngest's sign
 | POST | `/api/sessions/join/code/:code` | Anyone | Join with the 8-character code |
 | GET | `/api/sessions/:id` | Anyone | Room details, including its problem |
 | POST | `/api/sessions/:id/join` | Anyone | Join by link |
+| POST | `/api/sessions/:id/invite` | Host | Email the join link to a candidate (`email`). 10 per day per user |
 | POST | `/api/sessions/:id/leave` | Participant | Leave the room |
 | POST | `/api/sessions/:id/end` | Host | End the room |
 | GET | `/api/sessions/admin/active` | Admin | All active rooms |
@@ -137,6 +140,9 @@ Clerk handles sign-up and login. When someone signs up, Clerk sends an event thr
 the user in MongoDB and Stream ([inngest.js](backend/src/lib/inngest.js)). If that event is late or lost,
 `protectRoute` creates the user on their first request ([users.js](backend/src/lib/users.js)).
 
+When someone who is not signed in opens a link, for example from an invitation, the browser tab remembers the page
+and opens it after they sign in ([returnPage.js](frontend/src/lib/returnPage.js)).
+
 ### Live interviews
 
 ```mermaid
@@ -149,7 +155,7 @@ sequenceDiagram
     H->>API: Create session
     API->>S: Create video call and chat
     API-->>H: 8-character code
-    H-->>C: Shares the code
+    H-->>C: Shares the code, or sends an invitation by email
     C->>API: Join with the code
     API->>S: Add candidate to the chat
     H->>S: Code changes, sent as hidden chat messages
@@ -176,6 +182,19 @@ spacing.
 Groq writes the questions. The browser records the camera, takes up to 5 small pictures and turns speech
 into text. At the end, Groq scores the answers while Gemini looks at the pictures. Without a Gemini key, or if
 Gemini fails, the report is simply made without camera feedback. The video never leaves the user's browser.
+
+### Emails
+[email.js](backend/src/lib/email.js) sends them through Resend, [emailTemplates.js](backend/src/lib/emailTemplates.js)
+holds their content. Without a Resend key nothing is sent, and everything else works as usual.
+
+| Email | When | If it cannot be sent |
+|---|---|---|
+| Invitation | The host enters an address on the session page | The host is asked to share the code instead |
+| Mock interview report | A report is saved, at most 5 a day per user | Only logged |
+| Welcome | After sign-up, through Inngest | Inngest tries again |
+
+Titles of private problems are left out of invitations. Their authors choose them freely, so they could be used to
+send any message to strangers.
 
 ### CodeFolio
 Statistics come from LeetCode and Codeforces ([codingPlatforms.js](backend/src/lib/codingPlatforms.js)).
@@ -209,6 +228,7 @@ erDiagram
 | Groq | AI text | `GROK_API_KEY` (named "Grok" for historical reasons) |
 | Google Gemini | Camera feedback, optional | `GEMINI_API_KEY` |
 | YouTube | Help videos | `YOUTUBE_API_KEY` |
+| Resend | Emails, optional | `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` |
 | Origin Compiler, our own service | Running code | `COMPILER_URL`, `COMPILER_API_KEY` |
 | LeetCode, Codeforces, dev.to | Statistics, contests, articles | No key needed |
 
@@ -217,6 +237,7 @@ All settings are listed in [backend/.env.example](backend/.env.example) and
 
 ## 8. Known limits
 
+- **Resend's free plan allows 100 emails a day and 3,000 a month** for all users together.
 - **Vercel's free plan allows 5,000 runs a month** for all users together. After that, code cannot be run until 30 days have passed.
 - **Rate limits count per server.** With more than one server, each would count separately.
 - **Problems are checked by comparing output**, not by running separate test cases.

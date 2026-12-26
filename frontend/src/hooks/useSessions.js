@@ -8,7 +8,8 @@ const useSessionMutation = (mutationFn, successMessage, errorMessage, options) =
   useMutation({
     mutationFn,
     onSuccess: () => toast.success(successMessage),
-    onError: (error) => toast.error(error.response?.data?.message || errorMessage),
+    // the rate limit answers with "error", everything else with "message"
+    onError: ({ response }) => toast.error(response?.data?.message || response?.data?.error || errorMessage),
     ...options,
   });
 
@@ -48,6 +49,9 @@ export const useJoinSessionByCode = () =>
 
 export const useEndSession = () =>
   useSessionMutation(sessionApi.endSession, "Session ended successfully!", "Failed to end session");
+
+export const useInviteToSession = () =>
+  useSessionMutation(sessionApi.inviteToSession, "Invitation sent!", "Failed to send the invitation");
 
 export const useLeaveSession = () =>
   useSessionMutation(sessionApi.leaveSession, "Left session successfully!", "Failed to leave session");

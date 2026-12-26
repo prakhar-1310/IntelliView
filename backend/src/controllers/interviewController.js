@@ -1,4 +1,19 @@
+import { sendEmail } from "../lib/email.js";
+import { reportEmail } from "../lib/emailTemplates.js";
 import MockInterview from "../models/MockInterview.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_REPORT_EMAILS_PER_DAY = 5; // the free plan has 100 a day, for all users together
+
+async function emailReport(user, interview) {
+  const today = await MockInterview.countDocuments({
+    user: user._id,
+    createdAt: { $gte: new Date(Date.now() - DAY_MS) },
+  });
+  if (today > MAX_REPORT_EMAILS_PER_DAY) return;
+
+  await sendEmail({ to: user.email, ...reportEmail({ name: user.name, interview }) }, `report/${interview._id}`);
+}
 
 export const saveInterviewReport = async (req, res) => {
   const { topic, topicLabel, difficulty, questionCount, questions = [], answers = [], report, durationMinutes } =
@@ -38,6 +53,9 @@ export const saveInterviewReport = async (req, res) => {
     visualAnalysis: report.visualAnalysis,
     durationMinutes,
   });
+
+  // not awaited: the report is saved, whether or not the email arrives
+  emailReport(req.user, interview).catch((error) => console.error("Report email failed:", error.message));
 
   res.status(201).json({ interviewId: interview._id });
 };
