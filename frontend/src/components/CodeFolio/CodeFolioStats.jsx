@@ -6,7 +6,7 @@ function CodeFolioStats({ totals }) {
         ["Total Active Days", totals.activeDays],
       ].map(([label, value]) => (
         <div key={label} className="ui-card p-6">
-          <p className="text-sm text-black/50 mb-2">{label}</p>
+          <p className="text-sm text-black/75 mb-2">{label}</p>
           <p className="ui-stat">{value}</p>
         </div>
       ))}

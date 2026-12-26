@@ -30,7 +30,7 @@ function UsernameSetupModal({ onClose, onSave, existingUsernames }) {
           </button>
         </div>
 
-        <p className="text-sm text-neutral/60 mb-6">
+        <p className="text-sm text-neutral/85 mb-6">
           Enter your usernames for each coding platform and your profile information to track your progress.
         </p>
 

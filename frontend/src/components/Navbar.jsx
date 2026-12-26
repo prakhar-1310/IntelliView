@@ -45,7 +45,7 @@ function Navbar() {
         onClick={() => setIsMenuOpen(false)}
         aria-current={isActive ? "page" : undefined}
         className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase whitespace-nowrap transition-colors ${
-          isActive ? "bg-primary text-white" : "text-black/60 hover:bg-black/5 hover:text-black"
+          isActive ? "bg-primary text-white" : "text-black/75 hover:bg-black/5 hover:text-black"
         }`}
       >
         <Icon className="size-4 shrink-0" />
@@ -66,7 +66,7 @@ function Navbar() {
             <span className="font-black text-xl text-primary font-serif tracking-tighter uppercase leading-none">
               IntelliView
             </span>
-            <span className="hidden sm:block text-[10px] text-black/50 font-medium tracking-wider uppercase leading-none whitespace-nowrap">
+            <span className="hidden sm:block text-[10px] text-black/75 font-medium tracking-wider uppercase leading-none whitespace-nowrap">
               Where Interviews meet Execution
             </span>
           </div>

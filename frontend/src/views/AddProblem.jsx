@@ -192,7 +192,7 @@ function AddProblem() {
         ) : (
           <input {...props} />
         )}
-        {hint && <p className="text-xs text-black/50 mt-1.5">{hint}</p>}
+        {hint && <p className="text-xs text-black/75 mt-1.5">{hint}</p>}
       </div>
     );
   };
@@ -251,7 +251,7 @@ function AddProblem() {
           ) : (
             <>
               <h1 className="text-2xl font-light text-primary mb-3">Admins only</h1>
-              <p className="text-black/60 font-light">
+              <p className="text-black/75">
                 To use your own problem in an interview, choose &quot;Generate Custom&quot; when you create a session.
               </p>
             </>

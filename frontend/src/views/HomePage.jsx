@@ -5,38 +5,49 @@ import {
   ArrowDown,
   ArrowUpRight,
   Github,
-  Twitter,
+  Mail,
   Linkedin
 } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
+import HeadlineBall, { Letters } from "../components/HeadlineBall";
+import LiveInterviewDemo from "../components/LiveInterviewDemo";
+
+const HIGHLIGHTS = [
+  "Live video interviews",
+  "Shared code editor",
+  "AI mock interviews",
+  "Python, Java and C++",
+  "Hints when you are stuck",
+  "LeetCode and Codeforces stats",
+];
 
 function HomePage() {
   const tracks = [
-    { id: "01", name: "AI Mock Interviews", desc: "Our AI interviewer adapts questions based on your role, skill level, and performance—simulating real high-stakes environments.", active: false },
-    { id: "02", name: "HD Video Collaboration", desc: "Crystal clear video and audio with sub-50ms latency for seamless pair programming and communication.", active: false },
-    { id: "03", name: "Instant AI Feedback", desc: "Receive detailed breakdowns of your logic, communication skills, and architectural approach within seconds of completion.", active: true },
-    { id: "04", name: "Performance Analytics", desc: "Track your technical evolution with interview scores, strengths, and targeted improvement insights powered by our proprietary model.", active: false },
+    { id: "01", name: "AI Mock Interviews", desc: "Choose a topic, a difficulty and up to 10 questions. Answer by voice or text, with your camera on if you like.", active: false },
+    { id: "02", name: "Live Video Interviews", desc: "Meet in a private room with video, chat and one shared code editor. Invite the other person by email or with a room code.", active: false },
+    { id: "03", name: "Instant AI Feedback", desc: "Get a score, your strengths and feedback on every single answer as soon as you finish a mock interview.", active: true },
+    { id: "04", name: "Your Progress", desc: "Look back at your past interview reports, and see your LeetCode and Codeforces statistics on one page.", active: false },
   ];
 
   const statsItems = [
     { 
-      title: "1K+ Active Engineers", 
-      desc: "A growing community of elite developers mastering their craft through our collaborative workspace.", 
+      title: "Practice Together", 
+      desc: "Interview a friend, or let them interview you. You both see every change in the code as it is typed.", 
       img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&ixlib=rb-4.0.3" 
     },
     { 
-      title: "5K+ Sessions Ran", 
-      desc: "Thousands of technical simulations and pair programming sessions delivered with 99.9% uptime.", 
+      title: "Run Real Code", 
+      desc: "Write Python, Java or C++ in the browser. Your code runs in its own sandbox, and the output is checked for you.", 
       img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&ixlib=rb-4.0.3" 
     },
     { 
-      title: "AI-Powered Analysis", 
-      desc: "Proprietary models that evaluate communication, code quality, and problem-solving patterns.", 
+      title: "Help When You Are Stuck", 
+      desc: "Hints that point you in the right direction, explanations of your mistakes, and a video for each problem.", 
       img: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&auto=format&fit=crop&ixlib=rb-4.0.3" 
     },
     { 
-      title: "Global Hiring Success", 
-      desc: "Our candidates have successfully transitioned into roles at OpenAI, Google, and Stripe.", 
+      title: "Learn From Every Interview", 
+      desc: "Your mock interview reports show what went well and what to work on before the real one.", 
       img: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&auto=format&fit=crop&ixlib=rb-4.0.3" 
     }
   ];
@@ -66,43 +77,44 @@ function HomePage() {
 
       {/* HERO SECTION */}
       <section className="relative min-h-screen flex flex-col lg:flex-row overflow-hidden">
-        <div className="w-full lg:w-[60%] bg-primary p-8 lg:p-20 flex flex-col justify-between relative text-cream pt-32 lg:pt-40">
+        <div className="w-full lg:w-[60%] bg-primary p-8 lg:p-20 flex flex-col justify-between relative text-cream pt-24 lg:pt-24">
           <div className="space-y-12">
             <div className="flex items-start justify-between">
               <div className="space-y-1">
                 <div className="h-[1px] w-12 bg-white/40"></div>
-                <div className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-60">
+                <div className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-80">
                   Where Interviews meet Execution
                 </div>
               </div>
               <div className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-80 text-right leading-relaxed">
-                Staff Engineers<br />& AI-Powered<br />Simulations
+                Live Interviews<br />& AI-Powered<br />Practice
               </div>
             </div>
             
             <h1
-              className="font-serif font-light tracking-tighter"
+              aria-label="Code live. Think aloud. With confidence."
+              className="relative font-serif tracking-tighter"
               style={{
                 fontSize: 'clamp(2.75rem, 6vw, 8rem)',
                 lineHeight: 1.05,
                 fontWeight: 400,
                 color: '#fff',
-                background: '#4b1921',
                 width: 'fit-content',
                 padding: '1vw 0',
                 maxWidth: '100%',
               }}
             >
-              <div style={{ whiteSpace: 'nowrap' }}>
-                <span style={{ color: '#d4af37' }}>Code</span><span style={{ color: '#fff' }}> live.</span>
+              <HeadlineBall />
+              <div data-line className="hero-rise" style={{ whiteSpace: 'nowrap' }}>
+                <span style={{ color: '#d4af37' }}><Letters>Code</Letters></span><span style={{ color: '#fff' }}><Letters>{" live."}</Letters></span>
               </div>
-              <div style={{ whiteSpace: 'nowrap' }}>
-                <span style={{ color: '#d4af37' }}>Think</span><span style={{ color: '#fff' }}> aloud.</span>
+              <div data-line className="hero-rise" style={{ whiteSpace: 'nowrap', animationDelay: '0.15s' }}>
+                <span style={{ color: '#d4af37' }}><Letters>Think</Letters></span><span style={{ color: '#fff' }}><Letters>{" aloud."}</Letters></span>
               </div>
-              <div style={{ whiteSpace: 'nowrap', display: 'inline-block', position: 'relative' }}>
-                <span style={{ color: '#fff' }}>with </span>
-                <span style={{ color: '#d4af37' }}>Confidence</span>
-                <span style={{
+              <div data-line className="hero-rise" style={{ whiteSpace: 'nowrap', display: 'inline-block', position: 'relative', animationDelay: '0.3s' }}>
+                <span style={{ color: '#fff' }}><Letters>{"with "}</Letters></span>
+                <span style={{ color: '#d4af37' }}><Letters>Confidence</Letters></span>
+                <span data-ball-target style={{
                   position: 'absolute',
                   right: '-3vw',
                   top: '50%',
@@ -115,7 +127,7 @@ function HomePage() {
                   borderRadius: '9999px',
                   border: '1px solid rgba(255,255,255,0.3)',
                 }}>
-                  <span style={{
+                  <span className="hero-symbol" style={{
                     width: '1.5vw',
                     height: '1.5vw',
                     border: '2px solid rgba(255,255,255,0.6)',
@@ -137,8 +149,8 @@ function HomePage() {
               </div>
             </h1>
 
-            <div className="max-w-3xl space-y-4">
-              <p className="text-2xl opacity-70 font-light leading-relaxed text-left">
+            <div className="hero-rise max-w-3xl space-y-4" style={{ animationDelay: '0.45s' }}>
+              <p className="text-2xl opacity-85 leading-relaxed text-left">
                 Turn interviews into a skill, not a gamble.<br />
                 Practice real-world coding interviews with live editors,<br />
                 structured problems, and AI-powered feedback that helps<br />
@@ -152,9 +164,9 @@ function HomePage() {
               onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
               className="size-16 rounded-full border border-white/20 flex items-center justify-center group cursor-pointer hover:bg-white/10 transition-all"
             >
-              <ArrowDown className="size-5 group-hover:translate-y-1 transition-transform" />
+              <ArrowDown className="hero-arrow size-5" />
             </button>
-            <div className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-40">
+            <div className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-75">
               Scroll to Explore
             </div>
           </div>
@@ -167,15 +179,34 @@ function HomePage() {
             className="w-full h-full object-cover grayscale brightness-75 contrast-125 hover:scale-105 transition-transform duration-[3s] ease-out"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-          {/* Removed Elena Vance overlay */}
+          {/* on large screens it ends at the edge of the window, because this section can be taller than that */}
+          <div className="absolute inset-x-4 bottom-4 sm:inset-x-8 sm:bottom-8 lg:bottom-auto lg:top-[calc(100svh-2rem)] lg:-translate-y-full max-w-lg mx-auto">
+            <LiveInterviewDemo />
+          </div>
         </div>
       </section>
 
+      {/* MOVING STRIP: two copies, so that it can repeat without a gap */}
+      <div className="marquee overflow-hidden border-b border-black/5 py-6">
+        <div className="marquee-track flex w-max">
+          {[false, true].map((isCopy) => (
+            <ul key={String(isCopy)} aria-hidden={isCopy} className="flex shrink-0 items-center">
+              {HIGHLIGHTS.map((text) => (
+                <li key={text} className="flex items-center font-serif text-xl text-primary whitespace-nowrap">
+                  {text}
+                  <span className="mx-8 size-2 rotate-45 border border-secondary" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+
       {/* QUOTE SECTION */}
-      <div className="w-full flex flex-col items-center justify-center my-12">
+      <div className="reveal w-full flex flex-col items-center justify-center my-12">
         <div className="w-full flex items-center justify-center">
           <div className="flex-grow h-px bg-secondary/40 mx-4" />
-          <span className="text-xl md:text-2xl font-serif italic text-secondary text-center px-2" style={{fontStyle: 'italic', fontWeight: 400}}>
+          <span className="text-xl md:text-2xl font-serif italic text-secondary-dark text-center px-2" style={{fontStyle: 'italic', fontWeight: 400}}>
             Interviews aren&apos;t about knowing everything.<br />They&apos;re about <span className="font-semibold">showing how you think.</span>
           </span>
           <div className="flex-grow h-px bg-secondary/40 mx-4" />
@@ -185,13 +216,13 @@ function HomePage() {
       {/* MISSION SECTION */}
       <section className="py-24 px-6 border-b border-black/5 bg-cream">
         <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-24">
-          <div className="space-y-6">
+          <div className="reveal space-y-6">
             <h4 className="text-[10px] font-bold tracking-[0.4em] uppercase text-primary border-b border-primary/20 inline-block pb-2">Our Mission</h4>
             <p className="text-2xl font-serif text-black/70 leading-relaxed font-light">
               To provide elite, tailored interview preparation solutions with surgical technical precision and unwavering professional integrity.
             </p>
           </div>
-          <div className="space-y-6">
+          <div className="reveal space-y-6">
             <h4 className="text-[10px] font-bold tracking-[0.4em] uppercase text-primary border-b border-primary/20 inline-block pb-2">Our Promise</h4>
             <p className="text-2xl font-serif text-black/70 leading-relaxed font-light">
               To protect your professional standards and champion your technical evolution at every turn of your engineering journey.
@@ -205,11 +236,11 @@ function HomePage() {
         <img 
           src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=2000&auto=format&fit=crop" 
           alt="Architectural Workspace" 
-          className="w-full h-full object-cover grayscale brightness-40 group-hover:scale-110 transition-transform duration-[5s]"
+          className="parallax w-full h-[120%] object-cover grayscale brightness-40 group-hover:scale-110 transition-transform duration-[5s]"
         />
         <div className="absolute inset-0 flex flex-col items-center justify-center space-y-8">
-          <div className="text-center space-y-2">
-            <div className="text-[10px] font-bold tracking-[0.6em] uppercase text-white/50">Technical Mastery</div>
+          <div className="reveal text-center space-y-2">
+            <div className="text-[10px] font-bold tracking-[0.6em] uppercase text-white/80">Technical Mastery</div>
             <h3 className="text-white text-6xl md:text-[8rem] font-serif font-light tracking-tighter leading-none">
               Elite Simulations,<br />
               Proven <span className="italic">Execution.</span>
@@ -221,15 +252,15 @@ function HomePage() {
 
       {/* FEATURES SECTION */}
       <section className="py-32 px-6 bg-cream">
-        <div className="max-w-[1400px] mx-auto grid lg:grid-cols-12 gap-16 border-t border-black/10 pt-16">
+        <div className="reveal max-w-[1400px] mx-auto grid lg:grid-cols-12 gap-16 border-t border-black/10 pt-16">
           <div className="lg:col-span-5 space-y-8">
-            <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/40">The Platform</div>
+            <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/75">The Platform</div>
             <h2 className="text-6xl font-serif text-primary leading-[0.9] tracking-tight">
               Everything You <br /> Need to Ace <br /> the Assessment.
             </h2>
           </div>
           <div className="lg:col-span-7 flex flex-col justify-end">
-            <p className="text-xl text-black/60 font-light max-w-xl leading-relaxed">
+            <p className="text-xl text-black/75 max-w-xl leading-relaxed">
               IntelliView is an all-in-one platform for real-time coding interviews, pair programming, and mock interview practice. Connect live, code together, and sharpen your skills to crack technical interviews with absolute confidence.
             </p>
           </div>
@@ -239,14 +270,14 @@ function HomePage() {
           {tracks.map((track) => (
             <SignInButton key={track.id} mode="modal">
               <div
-                className={`group relative border-t border-black/10 py-16 px-6 transition-all duration-700 cursor-pointer block ${track.active ? 'bg-secondary text-white border-transparent shadow-2xl' : 'hover:bg-primary hover:text-white hover:border-transparent'}`}
+                className={`reveal group relative border-t border-black/10 py-16 px-6 transition-all duration-700 cursor-pointer block ${track.active ? 'bg-secondary text-primary border-transparent shadow-2xl' : 'hover:bg-primary hover:text-white hover:border-transparent'}`}
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-12">
                   <div className="space-y-4">
                     <h3 className="text-5xl md:text-7xl font-serif font-medium tracking-tighter">
                       {track.name}
                     </h3>
-                    <p className={`text-sm tracking-[0.1em] font-light max-w-lg transition-opacity duration-500 ${track.active ? 'text-white/80' : 'text-black/40 group-hover:text-white/70'}`}>
+                    <p className={`text-sm tracking-[0.1em] max-w-lg transition-opacity duration-500 ${track.active ? 'text-primary' : 'text-black/75 group-hover:text-white/90'}`}>
                       {track.desc}
                     </p>
                   </div>
@@ -264,7 +295,7 @@ function HomePage() {
 
       {/* STATS SECTION */}
       <section className="py-40 px-6 bg-white overflow-hidden">
-        <div className="max-w-5xl mx-auto text-center mb-32 space-y-8">
+        <div className="reveal max-w-5xl mx-auto text-center mb-32 space-y-8">
           <h2 className="text-7xl md:text-[10rem] font-serif text-primary leading-[0.8] tracking-tighter">
             Insight, <br />
             Precision, <br />
@@ -277,7 +308,7 @@ function HomePage() {
           {statsItems.map((item, i) => (
             <div 
               key={i}
-              className="group cursor-default"
+              className="reveal group cursor-default"
             >
               <div className="aspect-[4/5] grayscale overflow-hidden mb-8 shadow-2xl bg-black/5">
                 <img 
@@ -288,8 +319,8 @@ function HomePage() {
                 />
               </div>
               <div className="space-y-4">
-                <h4 className="text-[10px] font-bold tracking-[0.3em] uppercase text-primary border-b border-black/5 pb-4 transition-colors group-hover:text-secondary group-hover:border-secondary/30">{item.title}</h4>
-                <p className="text-sm text-black/50 font-light leading-relaxed group-hover:text-black/80 transition-colors">
+                <h4 className="text-[10px] font-bold tracking-[0.3em] uppercase text-primary border-b border-black/5 pb-4 transition-colors group-hover:text-secondary-dark group-hover:border-secondary/30">{item.title}</h4>
+                <p className="text-sm text-black/75 leading-relaxed group-hover:text-black transition-colors">
                   {item.desc}
                 </p>
               </div>
@@ -300,10 +331,13 @@ function HomePage() {
 
       {/* FINAL CTA */}
       <section className="py-40 bg-primary relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 size-96 border border-white/5 rounded-full"></div>
-        <div className="absolute -bottom-24 -left-24 size-96 border border-white/5 rounded-full"></div>
+        {["-top-24 -right-24", "-bottom-24 -left-24"].map((corner) => (
+          <div key={corner} className={`orbit absolute ${corner} size-96 border border-white/10 rounded-full`}>
+            <span className="absolute -top-1 left-1/2 size-2 rounded-full bg-secondary" />
+          </div>
+        ))}
 
-        <div className="max-w-5xl mx-auto text-center space-y-16 relative z-10 px-6">
+        <div className="reveal max-w-5xl mx-auto text-center space-y-16 relative z-10 px-6">
           <div className="space-y-4">
             <h2 className="text-6xl md:text-[9rem] font-serif text-white leading-[0.85] tracking-tighter">
               Elevate Your <br />
@@ -314,15 +348,15 @@ function HomePage() {
           
           <div className="flex flex-col sm:flex-row justify-center items-center gap-12">
             <SignInButton mode="modal">
-              <button className="px-16 py-6 bg-secondary text-white font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-white hover:text-primary transition-all duration-500 shadow-2xl">
+              <button className="px-16 py-6 bg-secondary text-primary font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-white hover:text-primary transition-all duration-500 shadow-2xl">
                 Start Preparation
               </button>
             </SignInButton>
             <button 
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="px-10 py-4 border-b border-white/20 text-white/60 font-bold uppercase tracking-[0.3em] text-[10px] hover:text-white hover:border-white transition-all"
+              className="px-10 py-4 border-b border-white/20 text-white/80 font-bold uppercase tracking-[0.3em] text-[10px] hover:text-white hover:border-white transition-all"
             >
-              Review Success Stories
+              Back to top
             </button>
           </div>
         </div>
@@ -345,7 +379,7 @@ function HomePage() {
                   <h3 className="text-xl font-serif font-semibold text-white">
                     Prakhar Shahi
                   </h3>
-                  <span className="text-sm text-white/60 font-light">
+                  <span className="text-sm text-white/80">
                     Creator of IntelliView
                   </span>
                 </div>
@@ -356,12 +390,12 @@ function HomePage() {
             {/* RIGHT: SOCIAL LINKS */}
             <div className="flex gap-6 md:justify-end md:w-[35%]">
               <a
-                href="https://www.linkedin.com/in/prakhar-shahi1310/"
+                href="https://www.linkedin.com/in/prakharshahisde"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-secondary hover:border-secondary transition-all group"
               >
-                <Linkedin className="size-5 opacity-60 group-hover:opacity-100 transition-opacity" />
+                <Linkedin className="size-5 opacity-80 group-hover:opacity-100 transition-opacity" />
               </a>
               <a
                 href="https://github.com/prakhar-1310"
@@ -369,15 +403,14 @@ function HomePage() {
                 rel="noopener noreferrer"
                 className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-secondary hover:border-secondary transition-all group"
               >
-                <Github className="size-5 opacity-60 group-hover:opacity-100 transition-opacity" />
+                <Github className="size-5 opacity-80 group-hover:opacity-100 transition-opacity" />
               </a>
               <a
                 href="mailto:prakharshahi9935@gmail.com"
-                target="_blank"
-                rel="noopener noreferrer"
+                aria-label="Send an email"
                 className="size-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-secondary hover:border-secondary transition-all group"
               >
-                <Twitter className="size-5 opacity-60 group-hover:opacity-100 transition-opacity" />
+                <Mail className="size-5 opacity-80 group-hover:opacity-100 transition-opacity" />
               </a>
             </div>
           </div>
@@ -385,8 +418,8 @@ function HomePage() {
           {/* DIVIDER */}
           <div className="h-[1px] w-full bg-white/10 mb-16"></div>
 
-          {/* MIDDLE SECTION - LOGO & LINKS */}
-          <div className="flex flex-col md:flex-row justify-between items-start gap-12 mb-16">
+          {/* MIDDLE SECTION - LOGO */}
+          <div className="mb-16">
             <div className="space-y-6 max-w-sm">
               <div className="flex items-center gap-3">
                 <div className="size-10 bg-white/10 rounded-full flex items-center justify-center overflow-hidden border border-secondary/30">
@@ -394,43 +427,16 @@ function HomePage() {
                 </div>
                 <span className="text-2xl font-serif tracking-tighter uppercase">INTELLIVIEW</span>
               </div>
-              <p className="text-white/60 text-sm font-light leading-relaxed">
+              <p className="text-white/80 text-sm leading-relaxed">
                 Revolutionizing technical assessment through architectural precision and AI-powered collaboration.
               </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-16">
-              <div className="space-y-4">
-                <h5 className="text-[10px] font-bold tracking-widest uppercase opacity-40">Resources</h5>
-                <ul className="text-sm font-light space-y-2">
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Assessments</li>
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Documentation</li>
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">API Status</li>
-                </ul>
-              </div>
-              <div className="space-y-4">
-                <h5 className="text-[10px] font-bold tracking-widest uppercase opacity-40">Company</h5>
-                <ul className="text-sm font-light space-y-2">
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Our Vision</li>
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Careers</li>
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Journal</li>
-                </ul>
-              </div>
-              <div className="space-y-4">
-                <h5 className="text-[10px] font-bold tracking-widest uppercase opacity-40">Legal</h5>
-                <ul className="text-sm font-light space-y-2">
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Privacy Policy</li>
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Terms of Service</li>
-                  <li className="hover:text-secondary transition-colors cursor-pointer text-white/80">Cookie Policy</li>
-                </ul>
-              </div>
             </div>
           </div>
 
           {/* BOTTOM SECTION */}
-          <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] tracking-wider uppercase opacity-40">
+          <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] tracking-wider uppercase opacity-75">
             <span>&copy; {new Date().getFullYear()} IntelliView. All rights reserved.</span>
-            <span className="font-light">
+            <span className="">
               Made with <span className="text-secondary">❤️</span> by Prakhar Shahi
             </span>
           </div>

@@ -126,7 +126,7 @@ function ProblemsPage() {
                       <span className="ui-tag">{problem.category}</span>
                     </div>
                   </div>
-                  <p className="text-black/70 font-light line-clamp-2">{problem.description.text}</p>
+                  <p className="text-black/70 line-clamp-2">{problem.description.text}</p>
                 </div>
                 {/* RIGHT SIDE */}
                 <div className="flex items-center gap-2">
@@ -165,7 +165,7 @@ function ProblemsPage() {
             ))
           ) : (
             <div className="ui-card p-8 text-center">
-              <p className="text-black/50 font-light">
+              <p className="text-black/75">
                 No problems found matching your filters. Try adjusting your search or difficulty level.
               </p>
             </div>
@@ -176,22 +176,22 @@ function ProblemsPage() {
         <div className="ui-card mt-8 p-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="text-center">
-              <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Showing Problems</div>
+              <div className="text-sm text-black/75 uppercase tracking-wider mb-2">Showing Problems</div>
               <div className="text-4xl font-serif font-light text-primary mb-1">{filteredProblems.length}</div>
-              <div className="text-xs text-black/50 font-light">out of {problems.length} total</div>
+              <div className="text-xs text-black/75">out of {problems.length} total</div>
             </div>
 
             <div className="text-center">
-              <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Easy</div>
-              <div className="text-4xl font-serif font-light text-[#22c55e]">{countByDifficulty("Easy")}</div>
+              <div className="text-sm text-black/75 uppercase tracking-wider mb-2">Easy</div>
+              <div className="text-4xl font-serif font-light text-green-700">{countByDifficulty("Easy")}</div>
             </div>
             <div className="text-center">
-              <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Medium</div>
-              <div className="text-4xl font-serif font-light text-[#eab308]">{countByDifficulty("Medium")}</div>
+              <div className="text-sm text-black/75 uppercase tracking-wider mb-2">Medium</div>
+              <div className="text-4xl font-serif font-light text-yellow-700">{countByDifficulty("Medium")}</div>
             </div>
             <div className="text-center">
-              <div className="text-sm text-black/60 font-light uppercase tracking-wider mb-2">Hard</div>
-              <div className="text-4xl font-serif font-light text-[#ef4444]">{countByDifficulty("Hard")}</div>
+              <div className="text-sm text-black/75 uppercase tracking-wider mb-2">Hard</div>
+              <div className="text-4xl font-serif font-light text-red-600">{countByDifficulty("Hard")}</div>
             </div>
           </div>
         </div>

@@ -21,7 +21,7 @@ function CodeFolioContests({ total, leetcode, codeforces }) {
     <div className="ui-card p-6 space-y-6">
       {/* Total Contests */}
       <div>
-        <p className="text-sm text-black/50 mb-2">Total Contests</p>
+        <p className="text-sm text-black/75 mb-2">Total Contests</p>
         <p className="ui-stat mb-6">{total}</p>
 
         <div className="space-y-3">
@@ -47,7 +47,7 @@ function CodeFolioContests({ total, leetcode, codeforces }) {
       {/* Awards Section */}
       <div className="mt-6">
         <h3 className="ui-card-title mb-1">Awards</h3>
-        <p className="text-sm text-neutral/60 mb-4">{badges.length}</p>
+        <p className="text-sm text-neutral/85 mb-4">{badges.length}</p>
         <div className="flex gap-3 flex-wrap">
           {badges.length > 0 ? (
             badges.slice(0, MAX_BADGES).map((badge) => (
@@ -72,7 +72,7 @@ function CodeFolioContests({ total, leetcode, codeforces }) {
               </div>
             ))
           ) : (
-            <div className="text-sm text-neutral/60">
+            <div className="text-sm text-neutral/85">
               No awards earned yet. Keep solving problems to earn badges!
             </div>
           )}

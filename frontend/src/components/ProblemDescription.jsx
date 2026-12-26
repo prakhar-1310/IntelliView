@@ -173,12 +173,12 @@ function ProblemDescription({ problem, onProblemChange, allProblems, isAccepted 
                     <span className="whitespace-pre-wrap">{example.input}</span>
                   </div>
                   <div className="flex gap-2">
-                    <span className="text-secondary font-bold min-w-[70px]">Output:</span>
+                    <span className="text-secondary-dark font-bold min-w-[70px]">Output:</span>
                     <span className="whitespace-pre-wrap">{example.output}</span>
                   </div>
                   {example.explanation && (
                     <div className="pt-2 border-t border-gray-300 mt-2">
-                      <span className="text-gray-900/60 font-sans text-xs">
+                      <span className="text-gray-900/80 font-sans text-xs">
                         <span className="font-semibold">Explanation:</span> {example.explanation}
                       </span>
                     </div>

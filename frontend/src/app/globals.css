@@ -3,8 +3,9 @@
 @theme {
   --color-primary: #451a21;
   --color-secondary: #d4af37;
+  --color-secondary-dark: #7d600c; /* gold text on a light background, where the normal gold is too faint */
   --color-neutral: #2a2a2a;
-  --color-success: #00b894;
+  --color-success: #00806a;
   --color-error: #d63031;
   --color-cream: #fdfcfb;
 }
@@ -108,6 +109,57 @@
 }
 
 .animate-mic-pulse    { animation: micPulse 1.4s ease-out infinite; }
+
+/* ── Landing page. Visitors who turned off animations on their device get a still page ── */
+@keyframes rise {
+  from { opacity: 0; translate: 0 2rem; }
+}
+
+@keyframes marquee {
+  to { translate: -50% 0; }
+}
+
+@keyframes parallax {
+  from { translate: 0 -16%; }
+}
+
+@keyframes nudge {
+  50% { translate: 0 0.3rem; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@keyframes turn {
+  to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise     { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .hero-symbol   { animation: turn 14s linear infinite; }
+  .hero-arrow    { animation: nudge 2s ease-in-out infinite; }
+  .orbit         { animation: turn 30s linear infinite; }
+  .demo-caret    { animation: blink 1s steps(1) infinite; }
+  .demo-live     { animation: micPulse 2s ease-out infinite; }
+
+  .marquee-track { animation: marquee 45s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  /* Tied to scrolling. Browsers that cannot do this yet simply show everything */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+  }
+}
 
 /* Override Stream Video SDK text colors which might inherit our dark body text */
 .str-video__participant-details,

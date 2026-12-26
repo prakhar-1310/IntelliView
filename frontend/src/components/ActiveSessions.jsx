@@ -49,7 +49,7 @@ function ActiveSessions({ count, isLoading }) {
 
             <div className="flex items-center gap-2">
               <div className="size-2 bg-secondary rounded-full animate-pulse" />
-              <span className="text-sm font-medium text-secondary">{isLoading ? "-" : count} active</span>
+              <span className="text-sm font-medium text-secondary-dark">{isLoading ? "-" : count} active</span>
             </div>
           </div>
 

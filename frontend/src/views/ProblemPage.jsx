@@ -122,7 +122,7 @@ function ProblemPage() {
             ) : (
               <>
                 <h2 className="text-2xl font-light text-primary mb-2">Problem not found</h2>
-                <p className="text-black/60">The problem you're looking for doesn't exist.</p>
+                <p className="text-black/75">The problem you're looking for doesn't exist.</p>
               </>
             )}
           </div>

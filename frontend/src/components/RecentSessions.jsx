@@ -40,7 +40,7 @@ function RecentSessions({ sessions, isLoading }) {
                     </div>
                   </div>
 
-                  <div className="space-y-2 text-sm text-black/70 font-light mb-4">
+                  <div className="space-y-2 text-sm text-black/70 mb-4">
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-primary" />
                       <span>
@@ -60,7 +60,7 @@ function RecentSessions({ sessions, isLoading }) {
 
                   <div className="flex items-center justify-between pt-3 border-t border-black/10">
                     <span className="text-[10px] font-bold tracking-wider uppercase text-primary">Completed</span>
-                    <span className="text-xs text-black/40 font-light">
+                    <span className="text-xs text-black/75">
                       {new Date(session.updatedAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -73,7 +73,7 @@ function RecentSessions({ sessions, isLoading }) {
                 <Trophy className="w-10 h-10 text-primary/50" />
               </div>
               <p className="text-lg font-serif font-medium text-black/70 mb-1">No sessions yet</p>
-              <p className="text-sm text-black/50 font-light">Start your coding journey today!</p>
+              <p className="text-sm text-black/75">Start your coding journey today!</p>
             </div>
           )}
         </div>

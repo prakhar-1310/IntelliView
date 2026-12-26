@@ -24,7 +24,7 @@ function ContestCard({ contest }) {
   return (
     <div className="ui-card p-6 flex flex-col hover:border-primary/30 hover:shadow-md transition-all">
       <h2 className="text-lg font-normal text-primary mb-4">{contest.name}</h2>
-      <div className="space-y-2 text-sm text-black/60">
+      <div className="space-y-2 text-sm text-black/75">
         <div className="flex items-center gap-2">
           <CalendarIcon className="size-4 text-secondary" />
           <span>{dateFormat.format(new Date(contest.startTimeSeconds * 1000))}</span>
@@ -78,7 +78,7 @@ function ContestsPage() {
           </div>
         </>
       ) : (
-        <p className="ui-card p-8 text-black/50 text-center font-light">
+        <p className="ui-card p-8 text-black/75 text-center">
           {contests
             ? "There are no upcoming contests right now."
             : "Unable to fetch contests at this moment. Please try again later."}

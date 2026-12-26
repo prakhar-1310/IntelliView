@@ -38,11 +38,11 @@ function ArticleCard({ article }) {
       <div className="p-6 flex flex-col flex-1">
         <h2 className="text-lg font-normal text-primary line-clamp-2 mb-3">{article.title}</h2>
         
-        <p className="text-sm text-black/60 font-light line-clamp-2 mb-4">
+        <p className="text-sm text-black/75 line-clamp-2 mb-4">
           {article.description}
         </p>
 
-        <div className="space-y-2 text-xs text-black/60 font-light mb-4">
+        <div className="space-y-2 text-xs text-black/75 mb-4">
           <div className="flex items-center gap-2">
             <UserIcon className="size-3 text-primary" />
             <span>{article.user?.name}</span>
@@ -167,7 +167,7 @@ function ResourcesPage() {
           </>
         ) : (
           <div className="ui-card p-8 text-center">
-            <p className="text-black/50 font-light mb-4">
+            <p className="text-black/75 mb-4">
               No resources found. Try adjusting your search query.
             </p>
             <button

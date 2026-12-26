@@ -265,7 +265,7 @@ function SessionPage() {
           <h1 className="text-2xl font-light text-primary mb-3">
             {isMissing ? "Session not found" : "Could not open the session"}
           </h1>
-          <p className="text-black/60 font-light mb-8">
+          <p className="text-black/75 mb-8">
             {isMissing
               ? "The link may be wrong. Ask the host for the 8-character session code."
               : "Please check your connection and try again."}
@@ -316,7 +316,7 @@ function SessionPage() {
                         {problemData?.category && (
                           <span className="ui-tag mt-2">{problemData.category}</span>
                         )}
-                        <p className="text-gray-900/60 mt-2">
+                        <p className="text-gray-900/80 mt-2">
                           Host: {session?.host?.name || "Loading..."} •{" "}
                           {session?.participant ? 2 : 1}/2 participants
                         </p>
@@ -436,14 +436,14 @@ function SessionPage() {
                                   <span className="whitespace-pre-wrap">{example.input}</span>
                                 </div>
                                 <div className="flex gap-2">
-                                  <span className="text-secondary font-bold min-w-[70px]">
+                                  <span className="text-secondary-dark font-bold min-w-[70px]">
                                     Output:
                                   </span>
                                   <span className="whitespace-pre-wrap">{example.output}</span>
                                 </div>
                                 {example.explanation && (
                                   <div className="pt-2 border-t border-gray-300 mt-2">
-                                    <span className="text-gray-900/60 font-sans text-xs">
+                                    <span className="text-gray-900/80 font-sans text-xs">
                                       <span className="font-semibold">Explanation:</span>{" "}
                                       {example.explanation}
                                     </span>
@@ -509,7 +509,7 @@ function SessionPage() {
                 <div className="h-full flex items-center justify-center">
                   <div className="border border-gray-200 rounded-lg bg-white shadow-xl max-w-md p-6 text-center">
                     <h2 className="text-2xl font-bold">Unable to join</h2>
-                    <p className="text-gray-900/70 mt-2">{joinError}</p>
+                    <p className="text-gray-900/80 mt-2">{joinError}</p>
                     <button
                       onClick={() => router.push("/dashboard")}
                       className="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors font-medium"
@@ -533,7 +533,7 @@ function SessionPage() {
                         <PhoneOffIcon className="w-12 h-12 text-error" />
                       </div>
                       <h2 className="text-lg font-bold text-2xl">Connection Failed</h2>
-                      <p className="text-gray-900/70">Unable to connect to the video call</p>
+                      <p className="text-gray-900/80">Unable to connect to the video call</p>
                     </div>
                   </div>
                 </div>

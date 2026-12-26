@@ -11,7 +11,7 @@ export function PageHeader({ icon, title, subtitle, children }) {
           </div>
           <div className="min-w-0">
             <h1 className="text-3xl lg:text-4xl font-light text-primary tracking-tight">{title}</h1>
-            {subtitle && <p className="text-base text-black/60 font-light mt-1">{subtitle}</p>}
+            {subtitle && <p className="text-base text-black/75 mt-1">{subtitle}</p>}
           </div>
         </div>
         {children && <div className="flex flex-wrap items-center gap-3 shrink-0">{children}</div>}
