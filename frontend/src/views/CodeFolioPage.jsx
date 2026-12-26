@@ -52,7 +52,7 @@ function CodeFolioPage() {
           <h2 className="text-2xl font-light text-primary mb-3">
             {hasUsernames ? "Unable to Load Data" : "Welcome to CodeFolio"}
           </h2>
-          <p className="text-black/60 font-light mb-8">
+          <p className="text-black/75 mb-8">
             {hasUsernames
               ? "We couldn't fetch your data from the coding platforms. Please check your usernames or try again later."
               : "Set up your coding platform usernames to start tracking your progress across LeetCode and Codeforces."}

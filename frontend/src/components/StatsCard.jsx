@@ -12,7 +12,7 @@ function StatsCards({ activeSessionsCount, recentSessionsCount }) {
           <div className="ui-tag">Live</div>
         </div>
         <div className="ui-stat mb-1">{activeSessionsCount}</div>
-        <div className="text-sm text-black/50 font-light tracking-wide">Active Sessions</div>
+        <div className="text-sm text-black/75 tracking-wide">Active Sessions</div>
       </div>
 
       {/* Recent Count */}
@@ -23,7 +23,7 @@ function StatsCards({ activeSessionsCount, recentSessionsCount }) {
           </div>
         </div>
         <div className="ui-stat mb-1">{recentSessionsCount}</div>
-        <div className="text-sm text-black/50 font-light tracking-wide">Recent Sessions</div>
+        <div className="text-sm text-black/75 tracking-wide">Recent Sessions</div>
       </div>
     </div>
   );

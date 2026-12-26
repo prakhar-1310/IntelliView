@@ -11,12 +11,12 @@ function RankingRow({ icon, color, platform, rating, maxRating, rank }) {
         {rating ? (
           <>
             <p className="ui-stat">{rating}</p>
-            <p className="text-sm text-black/50 capitalize">
+            <p className="text-sm text-black/75 capitalize">
               {[rank, maxRating && `max ${maxRating}`].filter(Boolean).join(" · ")}
             </p>
           </>
         ) : (
-          <p className="text-sm text-black/50 mt-1">No contest rating yet</p>
+          <p className="text-sm text-black/75 mt-1">No contest rating yet</p>
         )}
       </div>
     </div>

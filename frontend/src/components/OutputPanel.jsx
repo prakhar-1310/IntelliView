@@ -6,7 +6,7 @@ function OutputPanel({ output }) {
       </div>
       <div className="flex-1 overflow-auto p-4">
         {output === null ? (
-          <p className="text-gray-900/50 text-sm">Click "Run Code" to see the output here...</p>
+          <p className="text-gray-900/80 text-sm">Click "Run Code" to see the output here...</p>
         ) : output.success ? (
           <pre className="text-sm font-mono text-success whitespace-pre-wrap">{output.output}</pre>
         ) : (

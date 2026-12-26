@@ -10,7 +10,7 @@ function CodeFolioProblems({ leetcode }) {
   return (
     <div className="ui-card p-6">
       <h2 className="ui-card-title mb-1">Problems Solved</h2>
-      <p className="text-sm text-neutral/60 mb-4">DSA</p>
+      <p className="text-sm text-neutral/85 mb-4">DSA</p>
 
       <div className="relative w-40 h-40 mx-auto mb-6">
         <ResponsiveContainer width="100%" height="100%">

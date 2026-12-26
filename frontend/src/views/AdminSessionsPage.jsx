@@ -120,7 +120,7 @@ function AdminSessionsPage() {
             <div>
               <p className="ui-label">Connected Users</p>
               <h3 className="ui-stat mt-1">{connectedUsers}</h3>
-              <p className="text-xs text-black/40 font-medium mt-1">Hosts & Participants</p>
+              <p className="text-xs text-black/75 font-medium mt-1">Hosts & Participants</p>
             </div>
             <div className="size-12 rounded-full bg-primary/5 flex items-center justify-center text-primary">
               <UsersIcon className="size-6" />
@@ -151,7 +151,7 @@ function AdminSessionsPage() {
             <div>
               <p className="ui-label">Auto Refresh</p>
               <h3 className="ui-stat mt-1">5s</h3>
-              <p className="text-xs text-black/40 mt-0.5">This list updates itself</p>
+              <p className="text-xs text-black/75 mt-0.5">This list updates itself</p>
             </div>
             <div className="size-12 rounded-full bg-primary/5 flex items-center justify-center text-primary">
               <RadioIcon className="size-6" />
@@ -163,7 +163,7 @@ function AdminSessionsPage() {
         <div className="ui-card p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* SEARCH INPUT */}
           <div className="relative w-full md:w-96">
-            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-black/40" />
+            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-black/50" />
             <input
               type="text"
               placeholder="Search code, problem, host or participant..."
@@ -199,10 +199,10 @@ function AdminSessionsPage() {
         ) : filteredSessions.length === 0 ? (
           <div className="ui-card p-12 text-center">
             <div className="size-16 bg-primary/5 rounded-full flex items-center justify-center mx-auto mb-4">
-              <RadioIcon className="size-8 text-black/30" />
+              <RadioIcon className="size-8 text-black/50" />
             </div>
             <h3 className="ui-card-title">No Running Sessions Found</h3>
-            <p className="text-xs text-black/50 max-w-sm mx-auto mt-1">
+            <p className="text-xs text-black/75 max-w-sm mx-auto mt-1">
               {searchQuery || difficultyFilter !== "all"
                 ? "No sessions match your search filters."
                 : "There are currently no active interview sessions running on the platform."}
@@ -239,7 +239,7 @@ function AdminSessionsPage() {
                       </button>
                     </div>
 
-                    <span className="text-[10px] text-gray-400 flex items-center gap-1 font-medium">
+                    <span className="text-[10px] text-gray-600 flex items-center gap-1 font-medium">
                       <ClockIcon className="size-3" />
                       {formatDistanceToNow(new Date(sess.createdAt), { addSuffix: true })}
                     </span>
@@ -282,8 +282,8 @@ function AdminSessionsPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 py-1 text-gray-400 text-xs">
-                        <div className="size-8 rounded-full border border-dashed border-gray-300 flex items-center justify-center text-gray-300">
+                      <div className="flex items-center gap-2 py-1 text-gray-600 text-xs">
+                        <div className="size-8 rounded-full border border-dashed border-gray-300 flex items-center justify-center text-gray-600">
                           <UsersIcon className="size-4" />
                         </div>
                         <span className="italic text-[11px]">Waiting for candidate to join...</span>

@@ -35,7 +35,7 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
             <span className="text-white text-xs">✓</span>
           </div>
         </div>
-        <p className="text-sm text-neutral/60 mb-4">@{user.username || user.primaryEmailAddress?.emailAddress?.split('@')[0] || "user"}</p>
+        <p className="text-sm text-neutral/85 mb-4">@{user.username || user.primaryEmailAddress?.emailAddress?.split('@')[0] || "user"}</p>
 
         {/* Get CodeFolio Card Button */}
         <button 
@@ -48,13 +48,13 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
         {/* Location & University */}
         <div className="space-y-2 mb-6">
           {usernames.location && (
-            <div className="flex items-center gap-2 text-sm text-neutral/60">
+            <div className="flex items-center gap-2 text-sm text-neutral/85">
               <MapPin className="w-4 h-4" />
               <span>{usernames.location}</span>
             </div>
           )}
           {usernames.university && (
-            <div className="flex items-center gap-2 text-sm text-neutral/60">
+            <div className="flex items-center gap-2 text-sm text-neutral/85">
               <GraduationCap className="w-4 h-4" />
               <span>{usernames.university}</span>
             </div>
@@ -67,7 +67,7 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
             <div className="flex items-center justify-between mb-2">
               <h3 className="ui-label">About</h3>
             </div>
-            <p className="text-sm text-neutral/70">{usernames.about}</p>
+            <p className="text-sm text-neutral/85">{usernames.about}</p>
           </div>
         )}
 
@@ -78,7 +78,7 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
               className="w-full flex items-center justify-between p-3 bg-white rounded-lg hover:bg-gray-50 transition-colors"
             >
               <span className="text-sm font-semibold text-neutral">Problem Solving Stats</span>
-              <span className={`text-neutral/60 transition-transform ${isProblemSolvingOpen ? 'rotate-180' : ''}`}>▼</span>
+              <span className={`text-neutral/85 transition-transform ${isProblemSolvingOpen ? 'rotate-180' : ''}`}>▼</span>
             </button>
             {isProblemSolvingOpen && (
               <div className="mt-2 space-y-2">
@@ -86,7 +86,7 @@ function CodeFolioProfile({ user, usernames, onOpenCard }) {
                   <div key={key} className="flex items-center gap-3 p-2">
                     <div className={`w-6 h-6 rounded flex items-center justify-center text-sm ${color}`}>{icon}</div>
                     <span className="text-sm text-neutral flex-1">{name}</span>
-                    <span className="text-xs text-neutral/60">@{usernames[key]}</span>
+                    <span className="text-xs text-neutral/85">@{usernames[key]}</span>
                     <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
                       <span className="text-white text-xs">✓</span>
                     </div>
