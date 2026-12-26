@@ -84,7 +84,7 @@
 | Login | Clerk |
 | Video and chat | Stream |
 | AI | Groq, and Google Gemini for camera feedback |
-| Running code | [Origin Compiler](compiler/README.md), our own service on Vercel Sandbox |
+| Running code | [Origin Compiler](https://github.com/prakhar-1310/OriginComplier), our own service on Vercel Sandbox |
 | Background events | Inngest |
 | Hosting | Render |
 
@@ -94,7 +94,7 @@ See [system_architecture.md](system_architecture.md) for how it all fits togethe
 
 ## 💻 Run it on your computer
 
-You need **Node.js 20.11 or newer**, a MongoDB database, and free accounts at [Clerk](https://clerk.com), [Stream](https://getstream.io) and [Groq](https://console.groq.com). Gemini, YouTube and Inngest keys are optional. To run code you also need the [compiler service](compiler/README.md), which is free on Vercel.
+You need **Node.js 20.11 or newer**, a MongoDB database, and free accounts at [Clerk](https://clerk.com), [Stream](https://getstream.io) and [Groq](https://console.groq.com). Gemini, YouTube and Inngest keys are optional. To run code you also need [Origin Compiler](https://github.com/prakhar-1310/OriginComplier), which is free on Vercel.
 
 **1. Get the code and install the packages**
 
