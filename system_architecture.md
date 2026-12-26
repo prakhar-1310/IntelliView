@@ -19,7 +19,7 @@ flowchart LR
     CLERK["Clerk<br/>login"]
     STREAM["Stream<br/>video and chat"]
     INNGEST["Inngest<br/>background events"]
-    COMPILER["Our compiler service<br/>(Vercel)"]
+    COMPILER["Origin Compiler<br/>(Vercel)"]
     OTHER["Groq, Gemini, YouTube,<br/>LeetCode, Codeforces"]
 
     BROWSER --> NEXT
@@ -211,7 +211,7 @@ erDiagram
 | Groq | AI text | `GROK_API_KEY` (named "Grok" for historical reasons) |
 | Google Gemini | Camera feedback, optional | `GEMINI_API_KEY` |
 | YouTube | Help videos | `YOUTUBE_API_KEY` |
-| Our compiler service | Running code | `COMPILER_URL`, `COMPILER_API_KEY` |
+| Origin Compiler, our own service | Running code | `COMPILER_URL`, `COMPILER_API_KEY` |
 | LeetCode, Codeforces, dev.to | Statistics, contests, articles | No key needed |
 
 All settings are listed in [backend/.env.example](backend/.env.example) and

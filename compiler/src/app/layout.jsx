@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "IntelliView Compiler",
+  title: "Origin Compiler",
   robots: { index: false },
 };
 
