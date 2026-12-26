@@ -1,10 +1,13 @@
 import mongoose from "mongoose";
+import { isEmailConfigured, sendEmail } from "../lib/email.js";
+import { invitationEmail } from "../lib/emailTemplates.js";
 import { chatClient, deleteStreamResources, streamClient } from "../lib/stream.js";
 import Problem from "../models/Problem.js";
 import Session from "../models/Session.js";
 import { visibleTo } from "./problemController.js";
 
 const PERSON_FIELDS = "name email profileImage clerkId";
+const EMAIL_PATTERN = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 const CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 const notFound = (res) => res.status(404).json({ message: "Session not found" });
@@ -145,6 +148,47 @@ export const joinSession = (req, res) =>
 
 export const joinSessionByCode = (req, res) =>
   joinAsParticipant(req, res, { sessionCode: req.params.code }, "Session not found. Invalid code.");
+
+/** Sends the join link to a candidate. Body: { email }. */
+export async function inviteToSession(req, res) {
+  const session = await findSession(req.params.id)?.populate("problemId", "isPublic");
+  if (!session) return notFound(res);
+
+  if (!session.host.equals(req.user._id)) {
+    return res.status(403).json({ message: "Only the host can invite someone" });
+  }
+  if (session.status !== "active") return res.status(400).json({ message: "The session has already ended" });
+  if (session.participant) return res.status(409).json({ message: "Someone has already joined this session" });
+
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ message: "Please enter a valid email address" });
+  }
+  if (email.toLowerCase() === req.user.email.toLowerCase()) {
+    return res.status(400).json({ message: "This is your own email address. Enter the candidate's." });
+  }
+
+  const failed = (reason) => {
+    console.error("Invitation failed:", reason);
+    res.status(503).json({ message: "The email could not be sent. Please share the room code instead." });
+  };
+  if (!isEmailConfigured) return failed("Resend is not set up");
+
+  const invitation = invitationEmail({
+    hostName: req.user.name,
+    // users write the titles of private problems themselves, so these could carry any message to strangers
+    problem: session.problemId?.isPublic ? session.problem : null,
+    difficulty: session.difficulty,
+    sessionId: session._id,
+    sessionCode: session.sessionCode,
+  });
+  try {
+    await sendEmail({ to: email, replyTo: req.user.email, ...invitation });
+  } catch (error) {
+    return failed(error.message);
+  }
+  res.json({ message: "Invitation sent" });
+}
 
 export async function leaveSession(req, res) {
   const session = await findSession(req.params.id);
