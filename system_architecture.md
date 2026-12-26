@@ -50,8 +50,6 @@ backend/src/
 ├── middleware/       Login, admin check, rate limit, error handling
 └── lib/              External services and shared logic
 
-compiler/             Separate service that runs code, with its own README
-
 frontend/src/
 ├── app/              One folder per URL; (protected)/ needs login
 ├── views/            The content of each page
@@ -168,8 +166,8 @@ sequenceDiagram
 - **Forgotten rooms** are closed after 24 hours ([sessionCleanup.js](backend/src/lib/sessionCleanup.js)).
 
 ### Running code
-Code is never run on this server. [compiler.js](backend/src/lib/compiler.js) sends it with a key to our own
-[compiler service](compiler/README.md) on Vercel. For each run, that service starts a new, empty sandbox with
+Code is never run on this server. [compiler.js](backend/src/lib/compiler.js) sends it with a key to
+[Origin Compiler](https://github.com/prakhar-1310/OriginComplier), our own service on Vercel. For each run, that service starts a new, empty sandbox with
 Python 3.14, Java 21 and C++20, without internet access, and deletes it afterwards. A run usually takes 1 to 3 seconds
 and stops after 10. The browser then compares the output with the problem's expected output, ignoring differences in
 spacing.

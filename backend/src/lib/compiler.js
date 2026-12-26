@@ -1,6 +1,6 @@
 import { ENV } from "./env.js";
 
-// Runs user code on our own compiler service (see /compiler), so it never executes on this server.
+// Runs user code on our own service, Origin Compiler, so it never executes on this server.
 const LANGUAGES = ["python", "java", "cpp"];
 const TIMEOUT_MS = 50_000; // longer than the service's own limits for compiling and running
 
