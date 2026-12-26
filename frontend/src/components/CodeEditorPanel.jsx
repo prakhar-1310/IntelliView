@@ -43,7 +43,7 @@ function CodeEditorPanel({
             </button>
             {showInfo && (
               <div className="absolute top-full left-0 mt-2 w-64 p-3 bg-white border border-gray-200 rounded-lg shadow-lg z-10 text-xs text-gray-600">
-                Code runs in an online sandbox (Python 3.12, Java 21, C++ GCC 13). A run can take up to 30 seconds when the service is busy. Avoid putting passwords or private data in it.
+                Code runs in an online sandbox without internet access (Python 3.14, Java 21, C++20). A run usually takes 1 to 3 seconds and may last up to 10. Avoid putting passwords or private data in it.
               </div>
             )}
           </div>
