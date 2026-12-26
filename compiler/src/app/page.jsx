@@ -1,6 +1,7 @@
 import Dashboard from "../components/Dashboard";
 import LoginForm from "../components/LoginForm";
-import { getCompilers } from "../lib/compilers.js";
+import { CATALOG } from "../lib/catalog.js";
+import { getInstalled } from "../lib/installed.js";
 import { listKeys } from "../lib/keys.js";
 import { isLoggedIn } from "../lib/session.js";
 import { getRunsThisMonth, MONTHLY_RUNS } from "../lib/usage.js";
@@ -11,11 +12,23 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   if (!(await isLoggedIn())) return <LoginForm />;
 
-  const [compilers, keys, runs] = await Promise.all([getCompilers(), listKeys(), getRunsThisMonth()]);
+  const [installed, keys, runs] = await Promise.all([getInstalled(), listKeys(), getRunsThisMonth()]);
 
   return (
     <Dashboard
-      compilers={compilers && { versions: compilers.versions, installedAt: compilers.installedAt }}
+      catalog={CATALOG.map(({ id, name }) => ({ id, name }))}
+      installed={
+        installed && {
+          installedAt: installed.installedAt,
+          sizeBytes: installed.sizeBytes,
+          languages: installed.languages.map(({ id, name, sample, installedVersion }) => ({
+            id,
+            name,
+            sample,
+            version: installedVersion,
+          })),
+        }
+      }
       keys={keys}
       runs={runs}
       monthlyRuns={MONTHLY_RUNS}

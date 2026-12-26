@@ -13,7 +13,7 @@ export async function listKeys() {
 
 /** Creates a key. The returned text is the only time the full key can be seen. */
 export async function createKey(name) {
-  const key = `ic_${crypto.randomBytes(32).toString("base64url")}`;
+  const key = `oc_${crypto.randomBytes(32).toString("base64url")}`;
   const keys = await collection("keys");
   await keys.insertOne({
     name,

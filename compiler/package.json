@@ -1,5 +1,5 @@
 {
-  "name": "intelliview-compiler",
+  "name": "origin-compiler",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.19" },

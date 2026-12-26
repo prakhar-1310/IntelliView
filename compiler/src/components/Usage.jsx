@@ -2,7 +2,7 @@ export default function Usage({ runs, monthlyRuns }) {
   const percent = Math.min((runs / monthlyRuns) * 100, 100);
 
   return (
-    <section className="card space-y-4">
+    <section className="card space-y-4 md:col-span-2">
       <h2 className="card-title">Runs this month</h2>
       <p className="text-3xl font-serif text-primary">
         {runs.toLocaleString("en-US")}

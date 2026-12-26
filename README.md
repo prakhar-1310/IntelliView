@@ -84,7 +84,7 @@
 | Login | Clerk |
 | Video and chat | Stream |
 | AI | Groq, and Google Gemini for camera feedback |
-| Running code | Our own [compiler service](compiler/README.md) on Vercel Sandbox |
+| Running code | [Origin Compiler](compiler/README.md), our own service on Vercel Sandbox |
 | Background events | Inngest |
 | Hosting | Render |
 
