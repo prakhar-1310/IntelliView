@@ -8,7 +8,7 @@ import { executeCode } from "../lib/executor";
 import Navbar from "../components/Navbar";
 import PageLayout from "../components/PageLayout";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import { getDifficultyBadgeClass, normalizeOutput } from "../lib/utils";
+import { getDifficultyBadgeClass } from "../lib/utils";
 import { createCodeReceiver, createCodeSender, readCodeHistory, sendOutput } from "../lib/codeSync";
 import { sessionApi } from "../api/sessions";
 import { Loader2Icon, LogOutIcon, PhoneOffIcon, ShareIcon, CheckIcon, MailIcon } from "lucide-react";
@@ -204,19 +204,12 @@ function SessionPage() {
     setOutput(null);
     setIsAccepted(false);
 
-    const result = await executeCode(selectedLanguage, code);
+    const result = await executeCode(selectedLanguage, code, problemData?._id);
+    const accepted = Boolean(result.isAccepted);
     setOutput(result);
-    
-    // Check if output matches expected output
-    const expectedOutput = problemData?.expectedOutput?.[selectedLanguage];
-    const accepted =
-      result.success &&
-      Boolean(expectedOutput) &&
-      normalizeOutput(result.output) === normalizeOutput(expectedOutput);
     setIsAccepted(accepted);
-    
     setIsRunning(false);
-    
+
     // Sync output and acceptance status to other users
     syncOutput(result, accepted);
   };

@@ -21,6 +21,7 @@ flowchart LR
     INNGEST["Inngest<br/>background events"]
     COMPILER["Origin Compiler<br/>(Vercel)"]
     RESEND["Resend<br/>emails"]
+    KAFKA["Kafka<br/>activity events"]
     OTHER["Groq, Gemini, YouTube,<br/>LeetCode, Codeforces"]
 
     BROWSER --> NEXT
@@ -32,6 +33,7 @@ flowchart LR
     EXPRESS --> STREAM
     EXPRESS --> COMPILER
     EXPRESS --> RESEND
+    EXPRESS <--> KAFKA
     EXPRESS --> OTHER
     CLERK --> INNGEST --> EXPRESS
 ```
@@ -122,7 +124,8 @@ Every endpoint needs a login, except `/api/inngest`, which checks Inngest's sign
 ### Everything else
 | Method | Endpoint | What |
 |---|---|---|
-| POST | `/api/execute` | Run code. 10 runs per minute and 100 per day, per user |
+| POST | `/api/execute` | Run code. With a `problemId`, the answer says whether the output is right (`isAccepted`). 10 runs per minute and 100 per day, per user |
+| GET | `/api/activity` | My streaks, calendar and counters. `?timezone=` decides when a day begins |
 | POST | `/api/interview/save` | Save a mock interview report |
 | GET | `/api/interview/history` | My last 20 reports |
 | GET | `/api/interview/:id` | One of my reports |
@@ -175,8 +178,30 @@ sequenceDiagram
 Code is never run on this server. [compiler.js](backend/src/lib/compiler.js) sends it with a key to
 [Origin Compiler](https://github.com/prakhar-1310/OriginComplier), our own service on Vercel. For each run, that service starts a new, empty sandbox with
 Python 3.14, Java 21 and C++20, without internet access, and deletes it afterwards. A run usually takes 1 to 3 seconds
-and stops after 10. The browser then compares the output with the problem's expected output, ignoring differences in
+and stops after 10. The backend then compares the output with the problem's expected output ([acceptance.js](backend/src/lib/acceptance.js)), ignoring differences in
 spacing.
+
+### Activity and streaks
+
+```mermaid
+flowchart LR
+    RUN["Code run, live interview,<br/>mock interview"] --> REC["recordActivity"]
+    REC -->|event, key = user ID| TOPIC[["Kafka topic<br/>3 partitions"]]
+    TOPIC --> CON["activityConsumer"] --> SAVE["saveActivity"] --> DB[("MongoDB")]
+    REC -.->|no Kafka| SAVE
+```
+
+- **The producer** ([kafka.js](backend/src/lib/kafka.js)) and **the consumer** ([activityConsumer.js](backend/src/lib/activityConsumer.js))
+  both run inside this backend. The consumer has its own file, so it could also run as a separate program.
+- **Kafka is optional.** If it is not set up or does not confirm an event within 5 seconds, the event is saved directly
+  ([activity.js](backend/src/lib/activity.js)). The user never waits for either.
+- **Counted once.** Kafka can deliver an event twice. The event's ID is the ID in the database, so the second time changes nothing.
+- **In order.** The user's ID is the key, so all events of one user go to the same partition.
+- **Trouble.** If the database is away, Kafka delivers the event again. Events that can never be saved are skipped and logged.
+- The live site uses the topic `activity`, our own computers `activity-dev`. `npm run kafka:watch` shows events as they arrive,
+  and `npm run activity:import` adds interviews from before this existed.
+
+At this size, saving directly would be enough. Kafka is here to learn it, and so that more readers can be added later.
 
 ### Mock interviews
 Groq writes the questions. The browser records the camera, takes up to 5 small pictures and turns speech
@@ -207,6 +232,7 @@ erDiagram
     USER ||--o{ PROBLEM : creates
     USER ||--o{ SESSION : "hosts or joins"
     USER ||--o{ MOCK_INTERVIEW : takes
+    USER ||--o{ ACTIVITY : does
     PROBLEM ||--o{ SESSION : "is used in"
 ```
 
@@ -216,6 +242,7 @@ erDiagram
 | [Problem](backend/src/models/Problem.js) | `id` (readable name), `title`, `difficulty`, `category`, `description`, `examples`, `constraints`, `starterCode`, `expectedOutput`, `isPublic`, `createdBy` |
 | [Session](backend/src/models/Session.js) | `problemId`, `problem` (title), `difficulty`, `host`, `participant`, `status`, `callId` (Stream), `sessionCode` |
 | [MockInterview](backend/src/models/MockInterview.js) | `user`, `topic`, `questions`, `answers`, `overallScore`, `grade`, `questionAnalysis`, `visualAnalysis` |
+| [Activity](backend/src/models/Activity.js) | `_id` (the event ID), `user`, `type`, `at`, and for code runs `problem`, `language`, `isAccepted` |
 
 ## 7. External services
 
@@ -229,6 +256,7 @@ erDiagram
 | Google Gemini | Camera feedback, optional | `GEMINI_API_KEY` |
 | YouTube | Help videos | `YOUTUBE_API_KEY` |
 | Resend | Emails, optional | `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` |
+| Any Kafka provider | Activity events, optional | `KAFKA_BROKERS`, `KAFKA_USERNAME`, `KAFKA_PASSWORD`, `KAFKA_SASL_MECHANISM` |
 | Origin Compiler, our own service | Running code | `COMPILER_URL`, `COMPILER_API_KEY` |
 | LeetCode, Codeforces, dev.to | Statistics, contests, articles | No key needed |
 

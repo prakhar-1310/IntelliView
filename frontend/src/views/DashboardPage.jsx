@@ -9,6 +9,7 @@ import Navbar from "../components/Navbar";
 import WelcomeSection from "../components/WelcomeSection";
 import StatsCards from "../components/StatsCard";
 import ActiveSessions from "../components/ActiveSessions";
+import ActivityCard from "../components/ActivityCard";
 import RecentSessions from "../components/RecentSessions";
 import CreateSessionModal from "../components/CreateSessionsModal";
 import OngoingSession from "../components/OngoingSession";
@@ -77,6 +78,7 @@ function DashboardPage() {
             />
           </div>
 
+          <ActivityCard />
           <RecentSessions sessions={recentSessions} isLoading={loadingRecentSessions} />
         </div>
       </div>

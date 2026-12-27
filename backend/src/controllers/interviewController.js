@@ -1,3 +1,4 @@
+import { recordMockInterview } from "../lib/activity.js";
 import { sendEmail } from "../lib/email.js";
 import { reportEmail } from "../lib/emailTemplates.js";
 import MockInterview from "../models/MockInterview.js";
@@ -54,6 +55,7 @@ export const saveInterviewReport = async (req, res) => {
     durationMinutes,
   });
 
+  recordMockInterview(interview);
   // not awaited: the report is saved, whether or not the email arrives
   emailReport(req.user, interview).catch((error) => console.error("Report email failed:", error.message));
 

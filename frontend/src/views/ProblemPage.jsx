@@ -14,7 +14,6 @@ import OutputPanel from "../components/OutputPanel";
 import CodeEditorPanel from "../components/CodeEditorPanel";
 import { useIsCompact } from "../hooks/useIsCompact";
 import { executeCode } from "../lib/executor";
-import { normalizeOutput } from "../lib/utils";
 
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
@@ -92,16 +91,15 @@ function ProblemPage() {
     setOutput(null);
     setIsAccepted(false);
 
-    const result = await executeCode(selectedLanguage, code);
+    const result = await executeCode(selectedLanguage, code, currentProblem._id);
     setOutput(result);
     setIsRunning(false);
 
     if (!result.success) return toast.error("Code execution failed!");
 
-    const expectedOutput = currentProblem.expectedOutput?.[selectedLanguage];
-    if (!expectedOutput) return;
+    if (!currentProblem.expectedOutput?.[selectedLanguage]) return; // nothing to compare with
 
-    if (normalizeOutput(result.output) === normalizeOutput(expectedOutput)) {
+    if (result.isAccepted) {
       setIsAccepted(true);
       triggerConfetti();
       toast.success("All tests passed! Great job!");
