@@ -1,7 +1,11 @@
 import express from "express";
+import mongoose from "mongoose";
+import { isSolution } from "../lib/acceptance.js";
+import { recordActivity } from "../lib/activity.js";
 import { isSupportedLanguage, runCode, RunnerUnavailableError } from "../lib/compiler.js";
 import { protectRoute } from "../middleware/protectRoute.js";
 import { rateLimit } from "../middleware/rateLimit.js";
+import Problem from "../models/Problem.js";
 
 const router = express.Router();
 
@@ -13,8 +17,11 @@ const limits = [
   rateLimit({ max: 100, windowMs: 24 * 60 * 60_000 }),
 ];
 
+const findProblem = (id) => (mongoose.isValidObjectId(id) ? Problem.findById(id, "expectedOutput") : null);
+
+/** Body: { language, code }, and the problemId if the code is an answer to a problem. */
 router.post("/", protectRoute, limits, async (req, res) => {
-  const { language, code } = req.body ?? {};
+  const { language, code, problemId } = req.body ?? {};
 
   if (typeof code !== "string" || !code.trim()) {
     return res.status(400).json({ error: "No code provided" });
@@ -27,7 +34,11 @@ router.post("/", protectRoute, limits, async (req, res) => {
   }
 
   try {
-    res.json(await runCode(language, code));
+    const [result, problem] = await Promise.all([runCode(language, code), findProblem(problemId)]);
+    const isAccepted = isSolution(result, problem, language);
+    res.json({ ...result, isAccepted });
+
+    recordActivity({ user: req.user._id, type: "code_run", problem: problem?._id, language, isAccepted });
   } catch (error) {
     if (!(error instanceof RunnerUnavailableError)) throw error;
 

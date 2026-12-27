@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { recordLiveInterview } from "../lib/activity.js";
 import { isEmailConfigured, sendEmail } from "../lib/email.js";
 import { invitationEmail } from "../lib/emailTemplates.js";
 import { chatClient, deleteStreamResources, streamClient } from "../lib/stream.js";
@@ -140,6 +141,7 @@ async function joinAsParticipant(req, res, query, notFoundMessage) {
   }
 
   await addToChat(session, req.user);
+  recordLiveInterview(session._id, [session.host, session.participant]);
   res.json({ session });
 }
 

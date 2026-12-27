@@ -6,10 +6,13 @@ import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
 import { serve } from "inngest/express";
 
+import { startActivityConsumer } from "./lib/activityConsumer.js";
 import { connectDB } from "./lib/db.js";
 import { inngest, functions } from "./lib/inngest.js";
+import { disconnectKafka, startProducer } from "./lib/kafka.js";
 import { startSessionCleanup } from "./lib/sessionCleanup.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import activityRoutes from "./routes/activityRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import codefolioRoutes from "./routes/codefolioRoutes.js";
 import executeRoutes from "./routes/executeRoutes.js";
@@ -53,6 +56,7 @@ app.use("/api/inngest", (req, res, next) => {
 app.use("/api/inngest", serve({ client: inngest, functions }));
 
 app.use(clerkMiddleware());
+app.use("/api/activity", activityRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/codefolio", codefolioRoutes);
 app.use("/api/execute", executeRoutes);
@@ -81,10 +85,18 @@ const serveFrontend = async () => {
   app.use((req, res) => handlePage(req, res));
 };
 
+// The host sends SIGTERM before it replaces this server, and kills it soon after
+process.once("SIGTERM", async () => {
+  await Promise.race([disconnectKafka(), new Promise((resolve) => setTimeout(resolve, 8000))]);
+  process.exit(0);
+});
+
 try {
   await connectDB();
   if (ENV.IS_PRODUCTION) await serveFrontend();
   startSessionCleanup();
+  startProducer();
+  startActivityConsumer();
   app.listen(ENV.PORT, () => console.log(`Server is running on port ${ENV.PORT}`));
 } catch (error) {
   console.error("Error starting the server:", error);
